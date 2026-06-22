@@ -31,6 +31,14 @@ function generateRoomCode() {
   return code;
 }
 
+function normalizeRoomCode(roomCode) {
+  if (typeof roomCode !== "string") {
+    return "";
+  }
+
+  return roomCode.trim().toUpperCase();
+}
+
 function validateName(name) {
   if (typeof name !== "string") {
     return "İsim geçerli olmalıdır.";
@@ -44,6 +52,26 @@ function validateName(name) {
 
   if (trimmedName.length > 24) {
     return "İsim en fazla 24 karakter olabilir.";
+  }
+
+  return null;
+}
+
+function validateRoomCode(roomCode) {
+  const normalizedRoomCode = normalizeRoomCode(roomCode);
+
+  if (!normalizedRoomCode) {
+    return "Oda kodu boş olamaz.";
+  }
+
+  if (normalizedRoomCode.length !== ROOM_CODE_LENGTH) {
+    return "Oda kodu 6 karakter olmalıdır.";
+  }
+
+  const isAlphaNumeric = /^[A-Z0-9]+$/.test(normalizedRoomCode);
+
+  if (!isAlphaNumeric) {
+    return "Oda kodu geçersiz karakter içeriyor.";
   }
 
   return null;
@@ -127,6 +155,69 @@ io.on("connection", (socket) => {
     emitRoomState(roomCode);
 
     console.log(`Oda oluşturuldu: ${roomCode} - Master: ${trimmedName}`);
+  });
+
+  socket.on("join_room", (payload) => {
+    const name = payload?.name;
+    const roomCode = payload?.roomCode;
+
+    const nameError = validateName(name);
+
+    if (nameError) {
+      socket.emit("error_message", {
+        message: nameError
+      });
+      return;
+    }
+
+    const roomCodeError = validateRoomCode(roomCode);
+
+    if (roomCodeError) {
+      socket.emit("error_message", {
+        message: roomCodeError
+      });
+      return;
+    }
+
+    const normalizedRoomCode = normalizeRoomCode(roomCode);
+    const room = rooms.get(normalizedRoomCode);
+
+    if (!room) {
+      socket.emit("error_message", {
+        message: "Oda bulunamadı."
+      });
+      return;
+    }
+
+    const trimmedName = name.trim();
+
+    const existingParticipant = room.participants.find(
+      (participant) => participant.socketId === socket.id
+    );
+
+    if (!existingParticipant) {
+      room.participants.push({
+        socketId: socket.id,
+        name: trimmedName,
+        vote: null,
+        joinedAt: Date.now()
+      });
+    }
+
+    room.updatedAt = Date.now();
+
+    socket.join(normalizedRoomCode);
+    socket.data.roomCode = normalizedRoomCode;
+    socket.data.name = trimmedName;
+
+    socket.emit("room_joined", {
+      roomCode: normalizedRoomCode,
+      isMaster: socket.id === room.masterSocketId
+    });
+
+    emitRoomState(normalizedRoomCode);
+
+    console.log(`Odaya katıldı: ${normalizedRoomCode} - Kullanıcı: ${trimmedName}`);
   });
 
   socket.on("disconnect", () => {

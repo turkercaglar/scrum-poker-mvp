@@ -96,11 +96,7 @@ function renderHomeScreen() {
   `;
 
   document.getElementById("createRoomButton").addEventListener("click", handleCreateRoom);
-
-  document.getElementById("joinRoomButton").addEventListener("click", () => {
-    appState.errorMessage = "Odaya katılma özelliği Gün 4'te eklenecek.";
-    render();
-  });
+  document.getElementById("joinRoomButton").addEventListener("click", handleJoinRoom);
 }
 
 function renderRoomScreen() {
@@ -109,7 +105,13 @@ function renderRoomScreen() {
   appElement.innerHTML = `
     <section class="hero">
       <h1>Scrum Poker</h1>
-      <p>Oda oluşturuldu. Artık Scrum Master sensin.</p>
+      <p>
+        ${
+          appState.currentUser.isMaster
+            ? "Oda oluşturuldu. Artık Scrum Master sensin."
+            : "Odaya katıldın. Tahmin turunu bekleyebilirsin."
+        }
+      </p>
     </section>
 
     <section class="card">
@@ -203,6 +205,40 @@ function handleCreateRoom() {
   });
 }
 
+function handleJoinRoom() {
+  const nameInput = document.getElementById("nameInput");
+  const roomCodeInput = document.getElementById("roomCodeInput");
+
+  const name = nameInput.value.trim();
+  const roomCode = roomCodeInput.value.trim();
+
+  if (!name) {
+    appState.errorMessage = "Lütfen adınızı girin.";
+    render();
+    return;
+  }
+
+  if (name.length > 24) {
+    appState.errorMessage = "İsim en fazla 24 karakter olabilir.";
+    render();
+    return;
+  }
+
+  if (!roomCode) {
+    appState.errorMessage = "Lütfen oda kodunu girin.";
+    render();
+    return;
+  }
+
+  appState.currentUser.name = name;
+  appState.errorMessage = "";
+
+  socket.emit("join_room", {
+    name,
+    roomCode
+  });
+}
+
 socket.on("connect", () => {
   console.log("Socket bağlandı:", socket.id);
   appState.connectionStatus = "connected";
@@ -241,6 +277,14 @@ socket.on("room_created", ({ roomCode, isMaster }) => {
   appState.errorMessage = "";
 });
 
+socket.on("room_joined", ({ roomCode, isMaster }) => {
+  console.log("Odaya katıldın:", roomCode);
+
+  appState.currentUser.isMaster = isMaster;
+  appState.screen = "room";
+  appState.errorMessage = "";
+});
+
 socket.on("room_state", (roomState) => {
   console.log("Room state geldi:", roomState);
 
@@ -251,6 +295,7 @@ socket.on("room_state", (roomState) => {
 
 socket.on("error_message", ({ message }) => {
   appState.errorMessage = message || "Bir hata oluştu.";
+  appState.screen = "home";
   render();
 });
 
