@@ -1,108 +1,257 @@
 const socket = io();
 
-const connectionStatusElement = document.getElementById("connectionStatus");
-const createRoomButton = document.getElementById("createRoomButton");
-const joinRoomButton = document.getElementById("joinRoomButton");
-const nameInput = document.getElementById("nameInput");
-const roomCodeInput = document.getElementById("roomCodeInput");
+const appElement = document.getElementById("app");
 
 const appState = {
+  screen: "home",
   connectionStatus: "connecting",
   currentUser: {
     name: "",
     isMaster: false
   },
-  room: null
+  room: null,
+  errorMessage: ""
 };
 
-function renderConnectionStatus() {
-  connectionStatusElement.classList.remove("connected", "disconnected");
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
 
+function getConnectionStatusText() {
   if (appState.connectionStatus === "connected") {
-    connectionStatusElement.textContent = "Bağlandı";
-    connectionStatusElement.classList.add("connected");
-    return;
+    return "Bağlandı";
   }
 
   if (appState.connectionStatus === "disconnected") {
-    connectionStatusElement.textContent = "Bağlantı koptu";
-    connectionStatusElement.classList.add("disconnected");
-    return;
+    return "Bağlantı koptu";
   }
 
   if (appState.connectionStatus === "reconnecting") {
-    connectionStatusElement.textContent = "Yeniden bağlanıyor...";
-    return;
+    return "Yeniden bağlanıyor...";
   }
 
   if (appState.connectionStatus === "error") {
-    connectionStatusElement.textContent = "Bağlantı hatası";
-    connectionStatusElement.classList.add("disconnected");
+    return "Bağlantı hatası";
+  }
+
+  return "Bağlanıyor...";
+}
+
+function renderHomeScreen() {
+  appElement.innerHTML = `
+    <section class="hero">
+      <h1>Scrum Poker</h1>
+      <p>Gerçek zamanlı sprint tahminleme uygulaması</p>
+    </section>
+
+    <section class="card">
+      <h2>Başla</h2>
+
+      ${
+        appState.errorMessage
+          ? `<div class="error-message">${escapeHtml(appState.errorMessage)}</div>`
+          : ""
+      }
+
+      <div class="form-group">
+        <label for="nameInput">Adınız</label>
+        <input
+          id="nameInput"
+          type="text"
+          maxlength="24"
+          placeholder="Örn: Türker"
+          value="${escapeHtml(appState.currentUser.name)}"
+        />
+      </div>
+
+      <div class="actions">
+        <button id="createRoomButton">Oda Oluştur</button>
+      </div>
+
+      <div class="divider">
+        <span>veya</span>
+      </div>
+
+      <div class="form-group">
+        <label for="roomCodeInput">Oda Kodu</label>
+        <input
+          id="roomCodeInput"
+          type="text"
+          maxlength="6"
+          placeholder="Örn: X7B9K2"
+        />
+      </div>
+
+      <div class="actions">
+        <button id="joinRoomButton" class="secondary">Odaya Katıl</button>
+      </div>
+    </section>
+
+    ${renderConnectionCard()}
+  `;
+
+  document.getElementById("createRoomButton").addEventListener("click", handleCreateRoom);
+
+  document.getElementById("joinRoomButton").addEventListener("click", () => {
+    appState.errorMessage = "Odaya katılma özelliği Gün 4'te eklenecek.";
+    render();
+  });
+}
+
+function renderRoomScreen() {
+  const room = appState.room;
+
+  appElement.innerHTML = `
+    <section class="hero">
+      <h1>Scrum Poker</h1>
+      <p>Oda oluşturuldu. Artık Scrum Master sensin.</p>
+    </section>
+
+    <section class="card">
+      <div class="room-header">
+        <div>
+          <span class="muted">Oda Kodu</span>
+          <h2>${escapeHtml(room.code)}</h2>
+        </div>
+
+        <span class="role-badge">
+          ${appState.currentUser.isMaster ? "Scrum Master" : "Katılımcı"}
+        </span>
+      </div>
+
+      <div class="info-box">
+        Bu oda şu anda server belleğinde tutuluyor. Sayfayı yenilersen MVP kapsamında oturum korunmaz.
+      </div>
+
+      <h3>Katılımcılar</h3>
+
+      <ul class="participant-list">
+        ${room.participants
+          .map(
+            (participant) => `
+              <li>
+                <span>${escapeHtml(participant.name)}</span>
+                ${
+                  participant.isMaster
+                    ? `<strong class="master-label">Scrum Master</strong>`
+                    : `<span class="muted">Katılımcı</span>`
+                }
+              </li>
+            `
+          )
+          .join("")}
+      </ul>
+    </section>
+
+    ${renderConnectionCard()}
+  `;
+}
+
+function renderConnectionCard() {
+  const statusClass =
+    appState.connectionStatus === "connected"
+      ? "connected"
+      : appState.connectionStatus === "disconnected" || appState.connectionStatus === "error"
+        ? "disconnected"
+        : "";
+
+  return `
+    <section class="status-card">
+      <span>Bağlantı Durumu:</span>
+      <strong class="${statusClass}">
+        ${getConnectionStatusText()}
+      </strong>
+    </section>
+  `;
+}
+
+function render() {
+  if (appState.screen === "room" && appState.room) {
+    renderRoomScreen();
     return;
   }
 
-  connectionStatusElement.textContent = "Bağlanıyor...";
+  renderHomeScreen();
 }
 
-function setConnectionStatus(status) {
-  appState.connectionStatus = status;
-  renderConnectionStatus();
+function handleCreateRoom() {
+  const nameInput = document.getElementById("nameInput");
+  const name = nameInput.value.trim();
+
+  if (!name) {
+    appState.errorMessage = "Lütfen adınızı girin.";
+    render();
+    return;
+  }
+
+  if (name.length > 24) {
+    appState.errorMessage = "İsim en fazla 24 karakter olabilir.";
+    render();
+    return;
+  }
+
+  appState.currentUser.name = name;
+  appState.errorMessage = "";
+
+  socket.emit("create_room", {
+    name
+  });
 }
 
 socket.on("connect", () => {
   console.log("Socket bağlandı:", socket.id);
-  setConnectionStatus("connected");
+  appState.connectionStatus = "connected";
+  render();
 });
 
 socket.on("disconnect", (reason) => {
   console.log("Socket bağlantısı koptu:", reason);
-  setConnectionStatus("disconnected");
+  appState.connectionStatus = "disconnected";
+  render();
 });
 
 socket.on("connect_error", (error) => {
   console.log("Socket bağlantı hatası:", error.message);
-  setConnectionStatus("error");
+  appState.connectionStatus = "error";
+  render();
 });
 
 socket.io.on("reconnect_attempt", () => {
   console.log("Sunucuya yeniden bağlanmayı deniyor...");
-  setConnectionStatus("reconnecting");
+  appState.connectionStatus = "reconnecting";
+  render();
 });
 
 socket.io.on("reconnect", () => {
   console.log("Sunucuya yeniden bağlandı:", socket.id);
-  setConnectionStatus("connected");
+  appState.connectionStatus = "connected";
+  render();
 });
 
-createRoomButton.addEventListener("click", () => {
-  const name = nameInput.value.trim();
+socket.on("room_created", ({ roomCode, isMaster }) => {
+  console.log("Oda oluşturuldu:", roomCode);
 
-  if (!name) {
-    alert("Lütfen adınızı girin.");
-    return;
-  }
-
-  console.log("Oda oluşturulacak. Kullanıcı:", name);
+  appState.currentUser.isMaster = isMaster;
+  appState.screen = "room";
+  appState.errorMessage = "";
 });
 
-joinRoomButton.addEventListener("click", () => {
-  const name = nameInput.value.trim();
-  const roomCode = roomCodeInput.value.trim();
+socket.on("room_state", (roomState) => {
+  console.log("Room state geldi:", roomState);
 
-  if (!name) {
-    alert("Lütfen adınızı girin.");
-    return;
-  }
-
-  if (!roomCode) {
-    alert("Lütfen oda kodunu girin.");
-    return;
-  }
-
-  console.log("Odaya katılınacak:", {
-    name,
-    roomCode
-  });
+  appState.room = roomState;
+  appState.screen = "room";
+  render();
 });
 
-renderConnectionStatus();
+socket.on("error_message", ({ message }) => {
+  appState.errorMessage = message || "Bir hata oluştu.";
+  render();
+});
+
+render();

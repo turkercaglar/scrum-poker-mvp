@@ -9,53 +9,7 @@
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <main class="app">
-    <section class="hero">
-      <h1>Scrum Poker</h1>
-      <p>Gerçek zamanlı sprint tahminleme uygulaması</p>
-    </section>
-
-    <section class="card">
-      <h2>Başla</h2>
-
-      <div class="form-group">
-        <label for="nameInput">Adınız</label>
-        <input
-          id="nameInput"
-          type="text"
-          maxlength="24"
-          placeholder="Örn: Türker"
-        />
-      </div>
-
-      <div class="actions">
-        <button id="createRoomButton">Oda Oluştur</button>
-      </div>
-
-      <div class="divider">
-        <span>veya</span>
-      </div>
-
-      <div class="form-group">
-        <label for="roomCodeInput">Oda Kodu</label>
-        <input
-          id="roomCodeInput"
-          type="text"
-          maxlength="6"
-          placeholder="Örn: X7B9K2"
-        />
-      </div>
-
-      <div class="actions">
-        <button id="joinRoomButton" class="secondary">Odaya Katıl</button>
-      </div>
-    </section>
-
-    <section class="status-card">
-      <span>Bağlantı Durumu:</span>
-      <strong id="connectionStatus">Bağlanıyor...</strong>
-    </section>
-  </main>
+  <main id="app" class="app"></main>
 
   <script src="/socket.io/socket.io.js"></script>
   <script src="./app.js"></script>
