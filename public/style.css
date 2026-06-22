@@ -181,6 +181,11 @@ button.secondary:hover {
 
 .master-label {
   color: #1d4ed8;
+  background: #dbeafe;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .connected {
@@ -189,4 +194,88 @@ button.secondary:hover {
 
 .disconnected {
   color: #b91c1c;
+}
+
+.room-meta {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.room-meta > div {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.participant-list li {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.participant-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.participant-name {
+  font-weight: 700;
+}
+
+.participant-name small {
+  margin-left: 8px;
+  color: #2563eb;
+  font-weight: 700;
+}
+
+.current-user {
+  background: #eff6ff;
+  margin-inline: -12px;
+  padding-inline: 12px !important;
+  border-radius: 10px;
+}
+
+.vote-status {
+  margin-top: 6px;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+@media (max-width: 640px) {
+  .room-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .room-meta {
+    grid-template-columns: 1fr;
+  }
+
+  .participant-main {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.participant-label {
+  color: #475569;
+  background: #e2e8f0;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
 }

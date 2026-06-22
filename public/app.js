@@ -6,9 +6,10 @@ const appState = {
   screen: "home",
   connectionStatus: "connecting",
   currentUser: {
-    name: "",
-    isMaster: false
-  },
+  socketId: "",
+  name: "",
+  isMaster: false
+},
   room: null,
   errorMessage: ""
 };
@@ -101,6 +102,7 @@ function renderHomeScreen() {
 
 function renderRoomScreen() {
   const room = appState.room;
+  const participantCount = room.participants.length;
 
   appElement.innerHTML = `
     <section class="hero">
@@ -108,7 +110,7 @@ function renderRoomScreen() {
       <p>
         ${
           appState.currentUser.isMaster
-            ? "Oda oluşturuldu. Artık Scrum Master sensin."
+            ? "Scrum Master olarak odayı yönetiyorsun."
             : "Odaya katıldın. Tahmin turunu bekleyebilirsin."
         }
       </p>
@@ -126,26 +128,56 @@ function renderRoomScreen() {
         </span>
       </div>
 
+      <div class="room-meta">
+        <div>
+          <span class="muted">Katılımcı Sayısı</span>
+          <strong>${participantCount}</strong>
+        </div>
+
+        <div>
+          <span class="muted">Oy Durumu</span>
+          <strong>${room.voteProgress.votedCount} / ${room.voteProgress.totalCount}</strong>
+        </div>
+      </div>
+
       <div class="info-box">
         Bu oda şu anda server belleğinde tutuluyor. Sayfayı yenilersen MVP kapsamında oturum korunmaz.
       </div>
 
-      <h3>Katılımcılar</h3>
+      <div class="section-title">
+        <h3>Katılımcılar</h3>
+      </div>
 
       <ul class="participant-list">
         ${room.participants
-          .map(
-            (participant) => `
-              <li>
-                <span>${escapeHtml(participant.name)}</span>
-                ${
-                  participant.isMaster
-                    ? `<strong class="master-label">Scrum Master</strong>`
-                    : `<span class="muted">Katılımcı</span>`
-                }
+          .map((participant) => {
+            const isCurrentUser = participant.socketId === socket.id;
+
+            return `
+              <li class="${isCurrentUser ? "current-user" : ""}">
+                <div class="participant-main">
+                  <span class="participant-name">
+                    ${escapeHtml(participant.name)}
+                    ${isCurrentUser ? `<small>Sen</small>` : ""}
+                  </span>
+
+                  ${
+                    participant.isMaster
+                      ? `<strong class="master-label">Scrum Master</strong>`
+                      : `<span class="participant-label">Katılımcı</span>`
+                  }
+                </div>
+
+                <span class="vote-status">
+                  ${
+                    participant.hasVoted
+                      ? "Oy verdi"
+                      : "Oy bekleniyor"
+                  }
+                </span>
               </li>
-            `
-          )
+            `;
+          })
           .join("")}
       </ul>
     </section>
@@ -241,7 +273,10 @@ function handleJoinRoom() {
 
 socket.on("connect", () => {
   console.log("Socket bağlandı:", socket.id);
+
+  appState.currentUser.socketId = socket.id;
   appState.connectionStatus = "connected";
+
   render();
 });
 
@@ -288,8 +323,17 @@ socket.on("room_joined", ({ roomCode, isMaster }) => {
 socket.on("room_state", (roomState) => {
   console.log("Room state geldi:", roomState);
 
+  const currentParticipant = roomState.participants.find(
+    (participant) => participant.socketId === socket.id
+  );
+
+  if (currentParticipant) {
+    appState.currentUser.isMaster = currentParticipant.isMaster;
+  }
+
   appState.room = roomState;
   appState.screen = "room";
+
   render();
 });
 
