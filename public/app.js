@@ -2,15 +2,18 @@ const socket = io();
 
 const appElement = document.getElementById("app");
 
+const VOTING_CARDS = ["XXS", "XS", "S", "M", "L", "XL", "?"];
+
 const appState = {
   screen: "home",
   connectionStatus: "connecting",
   currentUser: {
-  socketId: "",
-  name: "",
-  isMaster: false
-},
+    socketId: "",
+    name: "",
+    isMaster: false
+  },
   room: null,
+  selectedVote: null,
   errorMessage: ""
 };
 
@@ -145,6 +148,40 @@ function renderRoomScreen() {
       </div>
 
       <div class="section-title">
+        <h3>Oylama Kartları</h3>
+      </div>
+
+      <div class="voting-cards">
+        ${VOTING_CARDS.map((card) => {
+          const isSelected = appState.selectedVote === card;
+
+          return `
+            <button
+              class="vote-card ${isSelected ? "selected" : ""}"
+              data-vote="${escapeHtml(card)}"
+              type="button"
+            >
+              ${escapeHtml(card)}
+            </button>
+          `;
+        }).join("")}
+      </div>
+
+      ${
+        appState.selectedVote
+          ? `
+            <div class="selected-vote-info">
+              Seçtiğin kart: <strong>${escapeHtml(appState.selectedVote)}</strong>
+            </div>
+          `
+          : `
+            <div class="selected-vote-info muted">
+              Henüz kart seçmedin.
+            </div>
+          `
+      }
+
+      <div class="section-title">
         <h3>Katılımcılar</h3>
       </div>
 
@@ -184,6 +221,12 @@ function renderRoomScreen() {
 
     ${renderConnectionCard()}
   `;
+
+  document.querySelectorAll(".vote-card").forEach((button) => {
+    button.addEventListener("click", () => {
+      handleSelectVote(button.dataset.vote);
+    });
+  });
 }
 
 function renderConnectionCard() {
@@ -271,6 +314,19 @@ function handleJoinRoom() {
   });
 }
 
+function handleSelectVote(vote) {
+  appState.selectedVote = vote;
+  render();
+
+  console.log("Seçilen kart:", vote);
+
+  // Gün 7'de burada server'a oy göndereceğiz:
+  // socket.emit("cast_vote", {
+  //   roomCode: appState.room.code,
+  //   vote
+  // });
+}
+
 socket.on("connect", () => {
   console.log("Socket bağlandı:", socket.id);
 
@@ -308,6 +364,7 @@ socket.on("room_created", ({ roomCode, isMaster }) => {
   console.log("Oda oluşturuldu:", roomCode);
 
   appState.currentUser.isMaster = isMaster;
+  appState.selectedVote = null;
   appState.screen = "room";
   appState.errorMessage = "";
 });
@@ -316,6 +373,7 @@ socket.on("room_joined", ({ roomCode, isMaster }) => {
   console.log("Odaya katıldın:", roomCode);
 
   appState.currentUser.isMaster = isMaster;
+  appState.selectedVote = null;
   appState.screen = "room";
   appState.errorMessage = "";
 });
