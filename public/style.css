@@ -1,3 +1,7 @@
+/* =========================
+   Global Ayarlar
+========================= */
+
 * {
   box-sizing: border-box;
 }
@@ -8,6 +12,11 @@ body {
   background: #f4f6f8;
   color: #1f2937;
 }
+
+
+/* =========================
+   Ana Layout
+========================= */
 
 .app {
   width: min(720px, 92%);
@@ -28,6 +37,11 @@ body {
   margin-top: 8px;
   color: #6b7280;
 }
+
+
+/* =========================
+   Kart ve Form Bileşenleri
+========================= */
 
 .card,
 .status-card {
@@ -109,6 +123,11 @@ button.secondary:hover {
   background: #e5e7eb;
 }
 
+
+/* =========================
+   Durum ve Hata Mesajları
+========================= */
+
 .status-card {
   margin-top: 20px;
   display: flex;
@@ -126,6 +145,19 @@ button.secondary:hover {
   font-weight: 600;
 }
 
+.connected {
+  color: #15803d;
+}
+
+.disconnected {
+  color: #b91c1c;
+}
+
+
+/* =========================
+   Oda Başlığı ve Meta Bilgiler
+========================= */
+
 .room-header {
   display: flex;
   align-items: center;
@@ -137,63 +169,6 @@ button.secondary:hover {
   margin: 6px 0 0;
   font-size: 36px;
   letter-spacing: 4px;
-}
-
-.muted {
-  color: #6b7280;
-}
-
-.role-badge {
-  background: #dbeafe;
-  color: #1d4ed8;
-  padding: 8px 12px;
-  border-radius: 999px;
-  font-weight: 700;
-}
-
-.info-box {
-  background: #f8fafc;
-  color: #475569;
-  border: 1px solid #e2e8f0;
-  padding: 12px 14px;
-  border-radius: 10px;
-  margin: 20px 0;
-}
-
-.participant-list {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.participant-list li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 12px 0;
-  border-bottom: 1px solid #e5e7eb;
-}
-
-.participant-list li:last-child {
-  border-bottom: none;
-}
-
-.master-label {
-  color: #1d4ed8;
-  background: #dbeafe;
-  padding: 6px 10px;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.connected {
-  color: #15803d;
-}
-
-.disconnected {
-  color: #b91c1c;
 }
 
 .room-meta {
@@ -213,6 +188,27 @@ button.secondary:hover {
   gap: 6px;
 }
 
+.role-badge {
+  background: #dbeafe;
+  color: #1d4ed8;
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.muted {
+  color: #6b7280;
+}
+
+.info-box {
+  background: #f8fafc;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin: 20px 0;
+}
+
 .section-title {
   display: flex;
   align-items: center;
@@ -220,65 +216,10 @@ button.secondary:hover {
   margin-top: 8px;
 }
 
-.participant-list li {
-  flex-direction: column;
-  align-items: stretch;
-}
 
-.participant-main {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.participant-name {
-  font-weight: 700;
-}
-
-.participant-name small {
-  margin-left: 8px;
-  color: #2563eb;
-  font-weight: 700;
-}
-
-.current-user {
-  background: #eff6ff;
-  margin-inline: -12px;
-  padding-inline: 12px !important;
-  border-radius: 10px;
-}
-
-.vote-status {
-  margin-top: 6px;
-  color: #6b7280;
-  font-size: 14px;
-}
-
-@media (max-width: 640px) {
-  .room-header {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .room-meta {
-    grid-template-columns: 1fr;
-  }
-
-  .participant-main {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-}
-
-.participant-label {
-  color: #475569;
-  background: #e2e8f0;
-  padding: 6px 10px;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 700;
-}
+/* =========================
+   Oylama Kartları
+========================= */
 
 .voting-cards {
   display: grid;
@@ -320,9 +261,102 @@ button.secondary:hover {
   margin-bottom: 22px;
 }
 
+
+/* =========================
+   Katılımcı Listesi
+========================= */
+
+.participant-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.participant-list li {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.participant-list li:last-child {
+  border-bottom: none;
+}
+
+.participant-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.participant-name {
+  font-weight: 700;
+}
+
+.participant-name small {
+  margin-left: 8px;
+  color: #2563eb;
+  font-weight: 700;
+}
+
+.current-user {
+  background: #eff6ff;
+  margin-inline: -12px;
+  padding-inline: 12px !important;
+  border-radius: 10px;
+}
+
+.master-label {
+  color: #1d4ed8;
+  background: #dbeafe;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.participant-label {
+  color: #475569;
+  background: #e2e8f0;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.vote-status {
+  margin-top: 6px;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+
+/* =========================
+   Responsive Tasarım
+========================= */
+
 @media (max-width: 720px) {
   .voting-cards {
     grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .room-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .room-meta {
+    grid-template-columns: 1fr;
+  }
+
+  .participant-main {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }
 

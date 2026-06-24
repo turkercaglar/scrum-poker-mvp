@@ -3,19 +3,54 @@ const http = require("http");
 const express = require("express");
 const { Server } = require("socket.io");
 
+/*
+  Express uygulaması HTTP isteklerini yönetir.
+  Socket.IO ise gerçek zamanlı çift yönlü iletişim için kullanılır.
+*/
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
 const PORT = process.env.PORT || 3000;
 
+/*
+  Oda kodları için temel ayarlar.
+
+  Not:
+  Oda kodu üretirken 0, O, 1, I gibi karışabilecek karakterleri kullanmıyoruz.
+  Böylece kullanıcıların kodu yanlış okuma ihtimali azalır.
+*/
 const ROOM_CODE_LENGTH = 6;
 const ROOM_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
+/*
+  Scrum Poker'da kabul edilen oy değerleri.
+  Client farklı bir değer göndermeye çalışırsa server bunu reddeder.
+*/
+const VALID_VOTES = ["XXS", "XS", "S", "M", "L", "XL", "?"];
+
+/*
+  MVP aşamasında odalar veritabanında değil, server belleğinde tutulur.
+
+  Map yapısı:
+  key   => roomCode
+  value => room object
+*/
 const rooms = new Map();
 
+/*
+  public klasöründeki frontend dosyalarını servis ediyoruz.
+  Örneğin:
+  - public/index.html
+  - public/style.css
+  - public/app.js
+*/
 app.use(express.static(path.join(__dirname, "public")));
 
+/*
+  Benzersiz 6 karakterlik oda kodu üretir.
+  Eğer üretilen kod daha önce kullanıldıysa yeni kod üretir.
+*/
 function generateRoomCode() {
   let code = "";
 
@@ -31,6 +66,12 @@ function generateRoomCode() {
   return code;
 }
 
+/*
+  Kullanıcıdan gelen oda kodunu standart hale getirir.
+
+  Örnek:
+  " x7b9k2 " => "X7B9K2"
+*/
 function normalizeRoomCode(roomCode) {
   if (typeof roomCode !== "string") {
     return "";
@@ -39,6 +80,11 @@ function normalizeRoomCode(roomCode) {
   return roomCode.trim().toUpperCase();
 }
 
+/*
+  Kullanıcı adını doğrular.
+  Bu kontrol server tarafında yapılır çünkü client tarafındaki kontroller
+  tarayıcı konsolundan kolayca aşılabilir.
+*/
 function validateName(name) {
   if (typeof name !== "string") {
     return "İsim geçerli olmalıdır.";
@@ -57,6 +103,13 @@ function validateName(name) {
   return null;
 }
 
+/*
+  Oda kodunun temel formatını doğrular.
+
+  Burada kullanıcı girişinde alfanümerik karakterlere izin veriyoruz.
+  Çünkü kullanıcı yanlış ama normal görünen bir kod yazarsa
+  "Oda bulunamadı" mesajı daha anlamlıdır.
+*/
 function validateRoomCode(roomCode) {
   const normalizedRoomCode = normalizeRoomCode(roomCode);
 
@@ -77,6 +130,30 @@ function validateRoomCode(roomCode) {
   return null;
 }
 
+/*
+  Kullanıcının gönderdiği oy değerini doğrular.
+  Bu kontrol server tarafında yapılır çünkü client manipüle edilebilir.
+*/
+function validateVote(vote) {
+  if (typeof vote !== "string") {
+    return "Oy değeri geçerli olmalıdır.";
+  }
+
+  if (!VALID_VOTES.includes(vote)) {
+    return "Geçersiz oy değeri.";
+  }
+
+  return null;
+}
+
+/*
+  Server belleğindeki room objesini client'a güvenli şekilde gönderilecek
+  public state'e dönüştürür.
+
+  Önemli:
+  votesRevealed false iken gerçek vote değerleri client'a gönderilmez.
+  Böylece kullanıcılar tarayıcı konsolundan başkalarının oylarını göremez.
+*/
 function getPublicRoomState(room) {
   return {
     code: room.code,
@@ -92,11 +169,15 @@ function getPublicRoomState(room) {
       name: participant.name,
       isMaster: participant.socketId === room.masterSocketId,
       hasVoted: Boolean(participant.vote),
-      vote: null
+      vote: room.votesRevealed ? participant.vote : null
     }))
   };
 }
 
+/*
+  Belirli bir odadaki tüm kullanıcılara güncel oda state'ini gönderir.
+  io.to(roomCode) sadece ilgili socket odasındaki kullanıcılara yayın yapar.
+*/
 function emitRoomState(roomCode) {
   const room = rooms.get(roomCode);
 
@@ -107,9 +188,18 @@ function emitRoomState(roomCode) {
   io.to(roomCode).emit("room_state", getPublicRoomState(room));
 }
 
+/*
+  Her yeni Socket.IO bağlantısında bu callback çalışır.
+  Her tarayıcı sekmesi ayrı bir socket bağlantısı olarak düşünülebilir.
+*/
 io.on("connection", (socket) => {
   console.log("Yeni kullanıcı bağlandı:", socket.id);
 
+  /*
+    create_room:
+    Kullanıcı yeni oda oluşturmak istediğinde çalışır.
+    Odayı oluşturan kişi otomatik olarak Scrum Master olur.
+  */
   socket.on("create_room", (payload) => {
     const name = payload?.name;
     const nameError = validateName(name);
@@ -143,7 +233,18 @@ io.on("connection", (socket) => {
 
     rooms.set(roomCode, room);
 
+    /*
+      socket.join(roomCode):
+      Socket.IO tarafında kullanıcıyı ilgili odaya alır.
+      Böylece io.to(roomCode).emit(...) ile sadece bu odadakilere mesaj gider.
+    */
     socket.join(roomCode);
+
+    /*
+      socket.data:
+      Bu socket'e ait küçük bilgileri saklamak için kullanılır.
+      İleride disconnect/leave_room işlemlerinde işimize yarayacak.
+    */
     socket.data.roomCode = roomCode;
     socket.data.name = trimmedName;
 
@@ -157,6 +258,10 @@ io.on("connection", (socket) => {
     console.log(`Oda oluşturuldu: ${roomCode} - Master: ${trimmedName}`);
   });
 
+  /*
+    join_room:
+    Kullanıcı var olan bir odaya oda kodu ile katılmak istediğinde çalışır.
+  */
   socket.on("join_room", (payload) => {
     const name = payload?.name;
     const roomCode = payload?.roomCode;
@@ -191,6 +296,10 @@ io.on("connection", (socket) => {
 
     const trimmedName = name.trim();
 
+    /*
+      Aynı socket zaten bu odadaysa tekrar eklemiyoruz.
+      Bu basit kontrol duplicate participant oluşmasını engeller.
+    */
     const existingParticipant = room.participants.find(
       (participant) => participant.socketId === socket.id
     );
@@ -220,6 +329,76 @@ io.on("connection", (socket) => {
     console.log(`Odaya katıldı: ${normalizedRoomCode} - Kullanıcı: ${trimmedName}`);
   });
 
+  /*
+  cast_vote:
+  Kullanıcı bir kart seçtiğinde çalışır.
+  Oy değeri server tarafında doğrulanır ve room state içinde saklanır.
+
+  Not:
+  Kullanıcı oylar açılmadan önce oyunu değiştirebilir.
+  Yeni oy eski oyun üzerine yazılır.
+*/
+socket.on("cast_vote", (payload) => {
+  const roomCode = normalizeRoomCode(payload?.roomCode);
+  const vote = payload?.vote;
+
+  const roomCodeError = validateRoomCode(roomCode);
+
+  if (roomCodeError) {
+    socket.emit("error_message", {
+      message: roomCodeError
+    });
+    return;
+  }
+
+  const voteError = validateVote(vote);
+
+  if (voteError) {
+    socket.emit("error_message", {
+      message: voteError
+    });
+    return;
+  }
+
+  const room = rooms.get(roomCode);
+
+  if (!room) {
+    socket.emit("error_message", {
+      message: "Oda bulunamadı."
+    });
+    return;
+  }
+
+  if (room.votesRevealed) {
+    socket.emit("error_message", {
+      message: "Oylar açıldıktan sonra oy değiştirilemez."
+    });
+    return;
+  }
+
+  const participant = room.participants.find(
+    (participant) => participant.socketId === socket.id
+  );
+
+  if (!participant) {
+    socket.emit("error_message", {
+      message: "Bu odada katılımcı olarak bulunmuyorsun."
+    });
+    return;
+  }
+
+  participant.vote = vote;
+  room.updatedAt = Date.now();
+
+  emitRoomState(roomCode);
+
+  console.log(`Oy verildi: ${roomCode} - ${participant.name}: ${vote}`);
+});
+
+  /*
+    Şu an disconnect sadece log basıyor.
+    Kullanıcıyı odadan çıkarma işlemini ileride leave_room/disconnect gününde ekleyeceğiz.
+  */
   socket.on("disconnect", () => {
     console.log("Kullanıcı ayrıldı:", socket.id);
   });

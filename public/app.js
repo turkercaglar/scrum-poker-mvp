@@ -1,9 +1,30 @@
+/*
+  Frontend ana dosyası.
+
+  Bu dosyada:
+  - Socket.IO bağlantısı kurulur.
+  - Uygulamanın client-side state'i tutulur.
+  - Ekran render edilir.
+  - Kullanıcı aksiyonları socket event'lerine dönüştürülür.
+*/
+
 const socket = io();
 
 const appElement = document.getElementById("app");
 
+/*
+  Scrum Poker'da kullanılacak kart değerleri.
+  Şimdilik bu kartlar sadece arayüzde seçiliyor.
+  Gün 7'de bu seçim server'a cast_vote event'i ile gönderilecek.
+*/
 const VOTING_CARDS = ["XXS", "XS", "S", "M", "L", "XL", "?"];
 
+/*
+  Merkezi frontend state.
+
+  Bu yapı sayesinde DOM'u parça parça ve dağınık şekilde değiştirmek yerine
+  state'i güncelliyoruz ve render() fonksiyonu ekranı yeniden çiziyor.
+*/
 const appState = {
   screen: "home",
   connectionStatus: "connecting",
@@ -17,6 +38,10 @@ const appState = {
   errorMessage: ""
 };
 
+/*
+  HTML içine kullanıcıdan gelen metinleri basmadan önce güvenli hale getirir.
+  Böylece basit XSS risklerini azaltmış oluruz.
+*/
 function escapeHtml(value) {
   return String(value)
     .replaceAll("&", "&amp;")
@@ -26,6 +51,9 @@ function escapeHtml(value) {
     .replaceAll("'", "&#039;");
 }
 
+/*
+  Bağlantı state'ini kullanıcıya gösterilecek Türkçe metne dönüştürür.
+*/
 function getConnectionStatusText() {
   if (appState.connectionStatus === "connected") {
     return "Bağlandı";
@@ -46,6 +74,10 @@ function getConnectionStatusText() {
   return "Bağlanıyor...";
 }
 
+/*
+  Ana ekranı çizer.
+  Kullanıcı buradan oda oluşturabilir veya var olan bir odaya katılabilir.
+*/
 function renderHomeScreen() {
   appElement.innerHTML = `
     <section class="hero">
@@ -99,10 +131,18 @@ function renderHomeScreen() {
     ${renderConnectionCard()}
   `;
 
+  /*
+    innerHTML ile ekran yeniden çizildiği için event listener'ları
+    her render sonrası tekrar bağlamamız gerekir.
+  */
   document.getElementById("createRoomButton").addEventListener("click", handleCreateRoom);
   document.getElementById("joinRoomButton").addEventListener("click", handleJoinRoom);
 }
 
+/*
+  Oda ekranını çizer.
+  Burada oda kodu, rol bilgisi, katılımcılar ve oylama kartları gösterilir.
+*/
 function renderRoomScreen() {
   const room = appState.room;
   const participantCount = room.participants.length;
@@ -120,6 +160,11 @@ function renderRoomScreen() {
     </section>
 
     <section class="card">
+       ${
+        appState.errorMessage
+          ? `<div class="error-message">${escapeHtml(appState.errorMessage)}</div>`
+          : ""
+      }
       <div class="room-header">
         <div>
           <span class="muted">Oda Kodu</span>
@@ -222,6 +267,10 @@ function renderRoomScreen() {
     ${renderConnectionCard()}
   `;
 
+  /*
+    Kartlar render edildikten sonra her karta click event'i bağlıyoruz.
+    Gün 6'da sadece frontend seçimini tutuyoruz.
+  */
   document.querySelectorAll(".vote-card").forEach((button) => {
     button.addEventListener("click", () => {
       handleSelectVote(button.dataset.vote);
@@ -229,6 +278,10 @@ function renderRoomScreen() {
   });
 }
 
+/*
+  Bağlantı durum kartını döndürür.
+  Bu kart hem ana ekranda hem oda ekranında kullanılır.
+*/
 function renderConnectionCard() {
   const statusClass =
     appState.connectionStatus === "connected"
@@ -247,6 +300,10 @@ function renderConnectionCard() {
   `;
 }
 
+/*
+  Ana render fonksiyonu.
+  Uygulamanın hangi ekranda olduğunu appState.screen belirler.
+*/
 function render() {
   if (appState.screen === "room" && appState.room) {
     renderRoomScreen();
@@ -256,6 +313,11 @@ function render() {
   renderHomeScreen();
 }
 
+/*
+  Kullanıcı "Oda Oluştur" butonuna bastığında çalışır.
+  Önce client tarafında basit doğrulama yapar,
+  sonra server'a create_room event'i gönderir.
+*/
 function handleCreateRoom() {
   const nameInput = document.getElementById("nameInput");
   const name = nameInput.value.trim();
@@ -280,6 +342,10 @@ function handleCreateRoom() {
   });
 }
 
+/*
+  Kullanıcı "Odaya Katıl" butonuna bastığında çalışır.
+  Oda kodu server tarafında normalize ve validate edilir.
+*/
 function handleJoinRoom() {
   const nameInput = document.getElementById("nameInput");
   const roomCodeInput = document.getElementById("roomCodeInput");
@@ -314,19 +380,32 @@ function handleJoinRoom() {
   });
 }
 
+/*
+  Kullanıcı bir kart seçtiğinde çalışır.
+  Seçim önce frontend state'e yazılır, sonra server'a cast_vote event'i gönderilir.
+*/
 function handleSelectVote(vote) {
+  if (!appState.room) {
+    appState.errorMessage = "Önce bir odaya katılmalısın.";
+    render();
+    return;
+  }
+
   appState.selectedVote = vote;
   render();
 
-  console.log("Seçilen kart:", vote);
+  socket.emit("cast_vote", {
+    roomCode: appState.room.code,
+    vote
+  });
 
-  // Gün 7'de burada server'a oy göndereceğiz:
-  // socket.emit("cast_vote", {
-  //   roomCode: appState.room.code,
-  //   vote
-  // });
+  console.log("Seçilen kart server'a gönderildi:", vote);
 }
 
+/*
+  Socket bağlantısı başarılı olduğunda çalışır.
+  socket.id mevcut tarayıcı sekmesinin geçici kimliğidir.
+*/
 socket.on("connect", () => {
   console.log("Socket bağlandı:", socket.id);
 
@@ -336,30 +415,45 @@ socket.on("connect", () => {
   render();
 });
 
+/*
+  Socket bağlantısı koptuğunda çalışır.
+*/
 socket.on("disconnect", (reason) => {
   console.log("Socket bağlantısı koptu:", reason);
   appState.connectionStatus = "disconnected";
   render();
 });
 
+/*
+  Bağlantı kurulurken hata olursa çalışır.
+*/
 socket.on("connect_error", (error) => {
   console.log("Socket bağlantı hatası:", error.message);
   appState.connectionStatus = "error";
   render();
 });
 
+/*
+  Socket.IO yeniden bağlanmayı denediğinde çalışır.
+*/
 socket.io.on("reconnect_attempt", () => {
   console.log("Sunucuya yeniden bağlanmayı deniyor...");
   appState.connectionStatus = "reconnecting";
   render();
 });
 
+/*
+  Socket.IO yeniden bağlandığında çalışır.
+*/
 socket.io.on("reconnect", () => {
   console.log("Sunucuya yeniden bağlandı:", socket.id);
   appState.connectionStatus = "connected";
   render();
 });
 
+/*
+  Server oda oluşturma işlemini başarıyla tamamladığında çalışır.
+*/
 socket.on("room_created", ({ roomCode, isMaster }) => {
   console.log("Oda oluşturuldu:", roomCode);
 
@@ -369,6 +463,9 @@ socket.on("room_created", ({ roomCode, isMaster }) => {
   appState.errorMessage = "";
 });
 
+/*
+  Server odaya katılma işlemini başarıyla tamamladığında çalışır.
+*/
 socket.on("room_joined", ({ roomCode, isMaster }) => {
   console.log("Odaya katıldın:", roomCode);
 
@@ -378,6 +475,10 @@ socket.on("room_joined", ({ roomCode, isMaster }) => {
   appState.errorMessage = "";
 });
 
+/*
+  Oda state'i server'dan her geldiğinde çalışır.
+  Katılımcı listesi, rol bilgisi ve oy durumu buradan güncellenir.
+*/
 socket.on("room_state", (roomState) => {
   console.log("Room state geldi:", roomState);
 
@@ -385,20 +486,31 @@ socket.on("room_state", (roomState) => {
     (participant) => participant.socketId === socket.id
   );
 
+  /*
+    Kullanıcının Scrum Master olup olmadığını room_state üzerinden güncelliyoruz.
+    Bu ileride Master ayrılınca yeni Master atanması için önemli olacak.
+  */
   if (currentParticipant) {
     appState.currentUser.isMaster = currentParticipant.isMaster;
   }
 
   appState.room = roomState;
   appState.screen = "room";
+  appState.errorMessage = "";
 
   render();
 });
 
+/*
+  Server'dan hata mesajı geldiğinde çalışır.
+  Kullanıcı oda ekranındaysa oda ekranında kalır, sadece hata mesajı state'e yazılır.
+*/
 socket.on("error_message", ({ message }) => {
   appState.errorMessage = message || "Bir hata oluştu.";
-  appState.screen = "home";
   render();
 });
 
+/*
+  Uygulama ilk açıldığında ilk ekranı çiziyoruz.
+*/
 render();

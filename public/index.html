@@ -2,16 +2,26 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
+
+  <!-- Mobil cihazlarda düzgün görünüm için gerekli viewport ayarı -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <title>Scrum Poker</title>
 
+  <!-- Uygulamanın stil dosyası -->
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
+  <!--
+    Tüm uygulama bu main elementi içine JavaScript ile çizilecek.
+    Bu sayede frontend tarafında state-driven UI yaklaşımı kullanıyoruz.
+  -->
   <main id="app" class="app"></main>
 
+  <!-- Socket.IO client script'i server tarafından otomatik sağlanır -->
   <script src="/socket.io/socket.io.js"></script>
+
+  <!-- Uygulamanın frontend JavaScript dosyası -->
   <script src="./app.js"></script>
 </body>
 </html>
