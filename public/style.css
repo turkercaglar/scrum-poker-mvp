@@ -365,3 +365,91 @@ button.secondary:hover {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* =========================
+   Scrum Master Kontrolleri
+========================= */
+
+.master-controls {
+  margin: 18px 0 24px;
+  display: flex;
+  gap: 12px;
+}
+
+.master-controls button {
+  background: #16a34a;
+}
+
+.master-controls button:hover {
+  background: #15803d;
+}
+
+button:disabled,
+.vote-card:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.vote-card:disabled:hover {
+  background: #ffffff;
+  border-color: #dbeafe;
+  transform: none;
+}
+
+/* =========================
+   Oy Dağılımı
+========================= */
+
+.vote-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0 24px;
+}
+
+.vote-summary-row {
+  display: grid;
+  grid-template-columns: 48px 1fr 32px;
+  align-items: center;
+  gap: 12px;
+}
+
+.vote-summary-card {
+  font-weight: 800;
+  color: #1f2937;
+}
+
+.vote-summary-bar-wrapper {
+  height: 12px;
+  background: #e5e7eb;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.vote-summary-bar {
+  height: 100%;
+  background: #2563eb;
+  border-radius: 999px;
+}
+
+
+/* =========================
+   Reset Butonu
+========================= */
+
+.master-controls .reset-button {
+  background: #dc2626;
+}
+
+.master-controls .reset-button:hover {
+  background: #b91c1c;
+}
+
+.vote-card.selected:disabled,
+.vote-card.selected:disabled:hover {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #1d4ed8;
+  opacity: 0.65;
+}

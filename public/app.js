@@ -205,6 +205,7 @@ function renderRoomScreen() {
               class="vote-card ${isSelected ? "selected" : ""}"
               data-vote="${escapeHtml(card)}"
               type="button"
+              ${room.votesRevealed ? "disabled" : ""}
             >
               ${escapeHtml(card)}
             </button>
@@ -217,6 +218,14 @@ function renderRoomScreen() {
           ? `
             <div class="selected-vote-info">
               Seçtiğin kart: <strong>${escapeHtml(appState.selectedVote)}</strong>
+              <br />
+              <span class="muted">
+                ${
+                  room.votesRevealed
+                    ? "Oylar açıldı. Bu değer artık diğer kullanıcılara görünüyor."
+                    : "Bu değer diğer kullanıcılara oylar açılana kadar gösterilmez."
+                }
+              </span>
             </div>
           `
           : `
@@ -225,6 +234,32 @@ function renderRoomScreen() {
             </div>
           `
       }
+
+      ${
+        appState.currentUser.isMaster
+          ? `
+            <div class="master-controls">
+              <button
+                id="revealVotesButton"
+                type="button"
+                ${room.votesRevealed ? "disabled" : ""}
+              >
+                Oyları Aç
+              </button>
+
+              <button
+                id="resetVotesButton"
+                class="reset-button"
+                type="button"
+              >
+                Sıfırla
+              </button>
+            </div>
+          `
+          : ""
+      }
+
+      ${renderVoteSummary()}
 
       <div class="section-title">
         <h3>Katılımcılar</h3>
@@ -252,9 +287,11 @@ function renderRoomScreen() {
 
                 <span class="vote-status">
                   ${
-                    participant.hasVoted
-                      ? "Oy verdi"
-                      : "Oy bekleniyor"
+                    room.votesRevealed
+                      ? participant.vote || "Oy vermedi"
+                      : participant.hasVoted
+                        ? "Oy verdi"
+                        : "Oy bekleniyor"
                   }
                 </span>
               </li>
@@ -276,6 +313,62 @@ function renderRoomScreen() {
       handleSelectVote(button.dataset.vote);
     });
   });
+
+  const revealVotesButton = document.getElementById("revealVotesButton");
+
+  if (revealVotesButton) {
+    revealVotesButton.addEventListener("click", handleRevealVotes);
+  }
+
+  const resetVotesButton = document.getElementById("resetVotesButton");
+
+if (resetVotesButton) {
+  resetVotesButton.addEventListener("click", handleResetVotes);
+}
+
+}
+
+
+/*
+  Oylar açıldıktan sonra kart bazlı oy dağılımını gösterir.
+  Oylar kapalıyken bu bölüm render edilmez.
+*/
+function renderVoteSummary() {
+  const room = appState.room;
+
+  if (!room.votesRevealed || !room.voteSummary) {
+    return "";
+  }
+
+  const maxVoteCount = Math.max(...Object.values(room.voteSummary), 1);
+
+  return `
+    <div class="section-title">
+      <h3>Oy Dağılımı</h3>
+    </div>
+
+    <div class="vote-summary">
+      ${VOTING_CARDS.map((card) => {
+        const count = room.voteSummary[card] || 0;
+        const widthPercent = (count / maxVoteCount) * 100;
+
+        return `
+          <div class="vote-summary-row">
+            <span class="vote-summary-card">${escapeHtml(card)}</span>
+
+            <div class="vote-summary-bar-wrapper">
+              <div
+                class="vote-summary-bar"
+                style="width: ${widthPercent}%"
+              ></div>
+            </div>
+
+            <strong>${count}</strong>
+          </div>
+        `;
+      }).join("")}
+    </div>
+  `;
 }
 
 /*
@@ -391,6 +484,12 @@ function handleSelectVote(vote) {
     return;
   }
 
+  if (appState.room.votesRevealed) {
+    appState.errorMessage = "Oylar açıldıktan sonra oy değiştirilemez.";
+    render();
+    return;
+  }
+
   appState.selectedVote = vote;
   render();
 
@@ -400,6 +499,42 @@ function handleSelectVote(vote) {
   });
 
   console.log("Seçilen kart server'a gönderildi:", vote);
+}
+
+/*
+  Scrum Master "Oyları Aç" butonuna bastığında çalışır.
+  Gerçek yetki kontrolü server tarafında reveal_votes event'i içinde yapılır.
+*/
+function handleRevealVotes() {
+  if (!appState.room) {
+    appState.errorMessage = "Aktif oda bulunamadı.";
+    render();
+    return;
+  }
+
+  socket.emit("reveal_votes", {
+    roomCode: appState.room.code
+  });
+
+  console.log("Oyları açma isteği gönderildi.");
+}
+
+/*
+  Scrum Master "Sıfırla" butonuna bastığında çalışır.
+  Yeni tahmin turu başlatmak için server'a reset_votes event'i gönderir.
+*/
+function handleResetVotes() {
+  if (!appState.room) {
+    appState.errorMessage = "Aktif oda bulunamadı.";
+    render();
+    return;
+  }
+
+  socket.emit("reset_votes", {
+    roomCode: appState.room.code
+  });
+
+  console.log("Oyları sıfırlama isteği gönderildi.");
 }
 
 /*
@@ -491,8 +626,16 @@ socket.on("room_state", (roomState) => {
     Bu ileride Master ayrılınca yeni Master atanması için önemli olacak.
   */
   if (currentParticipant) {
-    appState.currentUser.isMaster = currentParticipant.isMaster;
+  appState.currentUser.isMaster = currentParticipant.isMaster;
+
+  /*
+    Reset sonrası server current participant için hasVoted false gönderir.
+    Bu durumda frontend'deki seçili kartı da temizliyoruz.
+  */
+  if (!currentParticipant.hasVoted) {
+    appState.selectedVote = null;
   }
+}
 
   appState.room = roomState;
   appState.screen = "room";

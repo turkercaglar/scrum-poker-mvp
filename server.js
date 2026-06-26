@@ -147,6 +147,42 @@ function validateVote(vote) {
 }
 
 /*
+  Oylar açıldıktan sonra hangi kartın kaç kişi tarafından seçildiğini hesaplar.
+
+  Örnek çıktı:
+  {
+    XXS: 0,
+    XS: 1,
+    S: 2,
+    M: 3,
+    L: 0,
+    XL: 0,
+    "?": 1
+  }
+
+  Oy vermeyen kullanıcılar dağılıma dahil edilmez.
+*/
+function getVoteSummary(room) {
+  const summary = {
+    XXS: 0,
+    XS: 0,
+    S: 0,
+    M: 0,
+    L: 0,
+    XL: 0,
+    "?": 0
+  };
+
+  for (const participant of room.participants) {
+    if (participant.vote) {
+      summary[participant.vote]++;
+    }
+  }
+
+  return summary;
+}
+
+/*
   Server belleğindeki room objesini client'a güvenli şekilde gönderilecek
   public state'e dönüştürür.
 
@@ -159,7 +195,7 @@ function getPublicRoomState(room) {
     code: room.code,
     topic: room.topic,
     votesRevealed: room.votesRevealed,
-    voteSummary: null,
+    voteSummary: room.votesRevealed ? getVoteSummary(room) : null,
     voteProgress: {
       votedCount: room.participants.filter((participant) => participant.vote).length,
       totalCount: room.participants.length
@@ -186,6 +222,15 @@ function emitRoomState(roomCode) {
   }
 
   io.to(roomCode).emit("room_state", getPublicRoomState(room));
+}
+
+/*
+  Bir socket'in ilgili odanın Scrum Master'ı olup olmadığını kontrol eder.
+  Kritik işlemlerde sadece frontend buton gizlemek yetmez;
+  server tarafında da yetki kontrolü yapılmalıdır.
+*/
+function isRoomMaster(socket, room) {
+  return room.masterSocketId === socket.id;
 }
 
 /*
@@ -393,6 +438,100 @@ socket.on("cast_vote", (payload) => {
   emitRoomState(roomCode);
 
   console.log(`Oy verildi: ${roomCode} - ${participant.name}: ${vote}`);
+});
+
+/*
+  reveal_votes:
+  Scrum Master oyları açmak istediğinde çalışır.
+
+  Bu işlem sonucunda votesRevealed true olur.
+  getPublicRoomState fonksiyonu da artık gerçek vote değerlerini client'a gönderir.
+*/
+socket.on("reveal_votes", (payload) => {
+  const roomCode = normalizeRoomCode(payload?.roomCode);
+
+  const roomCodeError = validateRoomCode(roomCode);
+
+  if (roomCodeError) {
+    socket.emit("error_message", {
+      message: roomCodeError
+    });
+    return;
+  }
+
+  const room = rooms.get(roomCode);
+
+  if (!room) {
+    socket.emit("error_message", {
+      message: "Oda bulunamadı."
+    });
+    return;
+  }
+
+  if (!isRoomMaster(socket, room)) {
+    socket.emit("error_message", {
+      message: "Oyları sadece Scrum Master açabilir."
+    });
+    return;
+  }
+
+  room.votesRevealed = true;
+  room.updatedAt = Date.now();
+
+  emitRoomState(roomCode);
+
+  console.log(`Oylar açıldı: ${roomCode}`);
+});
+
+/*
+  reset_votes:
+  Scrum Master yeni bir tahmin turu başlatmak istediğinde çalışır.
+
+  Bu işlem:
+  - Tüm kullanıcıların oylarını temizler.
+  - votesRevealed değerini false yapar.
+  - Katılımcı listesini korur.
+  - Oda başlığını korur.
+*/
+socket.on("reset_votes", (payload) => {
+  const roomCode = normalizeRoomCode(payload?.roomCode);
+
+  const roomCodeError = validateRoomCode(roomCode);
+
+  if (roomCodeError) {
+    socket.emit("error_message", {
+      message: roomCodeError
+    });
+    return;
+  }
+
+  const room = rooms.get(roomCode);
+
+  if (!room) {
+    socket.emit("error_message", {
+      message: "Oda bulunamadı."
+    });
+    return;
+  }
+
+  if (!isRoomMaster(socket, room)) {
+    socket.emit("error_message", {
+      message: "Oyları sadece Scrum Master sıfırlayabilir."
+    });
+    return;
+  }
+
+  room.participants = room.participants.map((participant) => ({
+    ...participant,
+    vote: null
+  }));
+
+  room.votesRevealed = false;
+  room.updatedAt = Date.now();
+
+  emitRoomState(roomCode);
+
+  console.log(`Oylar sıfırlandı: ${roomCode}`);
 });
 
   /*
