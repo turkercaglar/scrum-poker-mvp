@@ -192,6 +192,40 @@ function renderRoomScreen() {
         Bu oda şu anda server belleğinde tutuluyor. Sayfayı yenilersen MVP kapsamında oturum korunmaz.
       </div>
 
+      <div class="topic-box">
+        <div class="section-title topic-title">
+          <h3>Tahmin Edilen İş</h3>
+        </div>
+
+        ${
+          appState.currentUser.isMaster
+            ? `
+              <div class="topic-form">
+                <input
+                  id="topicInput"
+                  type="text"
+                  maxlength="80"
+                  placeholder="Örn: Login ekranı tasarımı"
+                  value="${escapeHtml(room.topic || "")}"
+                />
+
+                <button id="updateTopicButton" type="button">
+                  Güncelle
+                </button>
+              </div>
+            `
+            : `
+              <div class="topic-display">
+                ${
+                  room.topic
+                    ? escapeHtml(room.topic)
+                    : `<span class="muted">Henüz tahmin başlığı girilmedi.</span>`
+                }
+              </div>
+            `
+        }
+      </div>
+
       <div class="section-title">
         <h3>Oylama Kartları</h3>
       </div>
@@ -324,6 +358,21 @@ function renderRoomScreen() {
 
 if (resetVotesButton) {
   resetVotesButton.addEventListener("click", handleResetVotes);
+}
+
+const updateTopicButton = document.getElementById("updateTopicButton");
+const topicInput = document.getElementById("topicInput");
+
+if (updateTopicButton) {
+  updateTopicButton.addEventListener("click", handleUpdateTopic);
+}
+
+if (topicInput) {
+  topicInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      handleUpdateTopic();
+    }
+  });
 }
 
 }
@@ -535,6 +584,34 @@ function handleResetVotes() {
   });
 
   console.log("Oyları sıfırlama isteği gönderildi.");
+}
+
+/*
+  Scrum Master tahmin edilen iş başlığını güncellemek istediğinde çalışır.
+  Gerçek yetki kontrolü server tarafında update_topic event'i içinde yapılır.
+*/
+function handleUpdateTopic() {
+  if (!appState.room) {
+    appState.errorMessage = "Aktif oda bulunamadı.";
+    render();
+    return;
+  }
+
+  const topicInput = document.getElementById("topicInput");
+  const topic = topicInput.value.trim();
+
+  if (topic.length > 80) {
+    appState.errorMessage = "Tahmin başlığı en fazla 80 karakter olabilir.";
+    render();
+    return;
+  }
+
+  socket.emit("update_topic", {
+    roomCode: appState.room.code,
+    topic
+  });
+
+  console.log("Tahmin başlığı güncelleme isteği gönderildi:", topic);
 }
 
 /*

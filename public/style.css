@@ -453,3 +453,48 @@ button:disabled,
   border-color: #1d4ed8;
   opacity: 0.65;
 }
+
+/* =========================
+   Tahmin Edilen İş Başlığı
+========================= */
+
+.topic-box {
+  margin: 22px 0;
+}
+
+.topic-title {
+  margin-bottom: 10px;
+}
+
+.topic-form {
+  display: grid;
+  grid-template-columns: 1fr 140px;
+  gap: 12px;
+}
+
+.topic-form input {
+  margin: 0;
+}
+
+.topic-form button {
+  background: #0f172a;
+}
+
+.topic-form button:hover {
+  background: #1e293b;
+}
+
+.topic-display {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+@media (max-width: 640px) {
+  .topic-form {
+    grid-template-columns: 1fr;
+  }
+}

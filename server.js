@@ -30,6 +30,12 @@ const ROOM_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const VALID_VOTES = ["XXS", "XS", "S", "M", "L", "XL", "?"];
 
 /*
+  Tahmin edilen iş başlığı en fazla 80 karakter olabilir.
+  Başlık boş bırakılabilir.
+*/
+const MAX_TOPIC_LENGTH = 80;
+
+/*
   MVP aşamasında odalar veritabanında değil, server belleğinde tutulur.
 
   Map yapısı:
@@ -141,6 +147,26 @@ function validateVote(vote) {
 
   if (!VALID_VOTES.includes(vote)) {
     return "Geçersiz oy değeri.";
+  }
+
+  return null;
+}
+
+/*
+  Scrum Master tarafından girilen tahmin başlığını doğrular.
+
+  Kurallar:
+  - Topic string olmalıdır.
+  - Boş olabilir.
+  - En fazla 80 karakter olabilir.
+*/
+function validateTopic(topic) {
+  if (typeof topic !== "string") {
+    return "Tahmin başlığı geçerli olmalıdır.";
+  }
+
+  if (topic.trim().length > MAX_TOPIC_LENGTH) {
+    return `Tahmin başlığı en fazla ${MAX_TOPIC_LENGTH} karakter olabilir.`;
   }
 
   return null;
@@ -532,6 +558,59 @@ socket.on("reset_votes", (payload) => {
   emitRoomState(roomCode);
 
   console.log(`Oylar sıfırlandı: ${roomCode}`);
+});
+
+/*
+  update_topic:
+  Scrum Master tahmin edilen iş başlığını değiştirmek istediğinde çalışır.
+
+  Bu işlem sadece Scrum Master tarafından yapılabilir.
+  Başlık değişince güncel room state tüm odaya gönderilir.
+*/
+socket.on("update_topic", (payload) => {
+  const roomCode = normalizeRoomCode(payload?.roomCode);
+  const topic = payload?.topic ?? "";
+
+  const roomCodeError = validateRoomCode(roomCode);
+
+  if (roomCodeError) {
+    socket.emit("error_message", {
+      message: roomCodeError
+    });
+    return;
+  }
+
+  const topicError = validateTopic(topic);
+
+  if (topicError) {
+    socket.emit("error_message", {
+      message: topicError
+    });
+    return;
+  }
+
+  const room = rooms.get(roomCode);
+
+  if (!room) {
+    socket.emit("error_message", {
+      message: "Oda bulunamadı."
+    });
+    return;
+  }
+
+  if (!isRoomMaster(socket, room)) {
+    socket.emit("error_message", {
+      message: "Tahmin başlığını sadece Scrum Master değiştirebilir."
+    });
+    return;
+  }
+
+  room.topic = topic.trim();
+  room.updatedAt = Date.now();
+
+  emitRoomState(roomCode);
+
+  console.log(`Tahmin başlığı güncellendi: ${roomCode} - ${room.topic || "(boş)"}`);
 });
 
   /*
