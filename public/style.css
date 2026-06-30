@@ -554,3 +554,21 @@ button:disabled,
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================
+   Oda Aksiyonları
+========================= */
+
+.room-actions {
+  margin-top: 24px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.leave-button {
+  background: #475569;
+}
+
+.leave-button:hover {
+  background: #334155;
+}

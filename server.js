@@ -260,6 +260,88 @@ function isRoomMaster(socket, room) {
 }
 
 /*
+  Bir socket'i bulunduğu odadan çıkarır.
+
+  Kullanım alanları:
+  - Kullanıcı "Odadan Ayrıl" butonuna bastığında
+  - Kullanıcı sekmeyi kapattığında
+  - Socket bağlantısı koptuğunda
+
+  Bu fonksiyon ayrıca:
+  - Oda boş kalırsa odayı siler.
+  - Ayrılan kişi Scrum Master ise ilk kalan kullanıcıyı yeni Master yapar.
+*/
+function removeSocketFromRoom(socket, reason = "unknown") {
+  const roomCode = socket.data.roomCode;
+
+  if (!roomCode) {
+    return;
+  }
+
+  const room = rooms.get(roomCode);
+
+  if (!room) {
+    socket.leave(roomCode);
+    socket.data.roomCode = null;
+    socket.data.name = null;
+    return;
+  }
+
+  const removedParticipant = room.participants.find(
+    (participant) => participant.socketId === socket.id
+  );
+
+  if (!removedParticipant) {
+    socket.leave(roomCode);
+    socket.data.roomCode = null;
+    socket.data.name = null;
+    return;
+  }
+
+  room.participants = room.participants.filter(
+    (participant) => participant.socketId !== socket.id
+  );
+
+  socket.leave(roomCode);
+
+  /*
+    Eğer oda boş kaldıysa RAM'den siliyoruz.
+    Bu, in-memory state'in gereksiz büyümesini engeller.
+  */
+  if (room.participants.length === 0) {
+    rooms.delete(roomCode);
+
+    socket.data.roomCode = null;
+    socket.data.name = null;
+
+    console.log(`Oda silindi: ${roomCode} - Sebep: son kullanıcı ayrıldı`);
+    return;
+  }
+
+  /*
+    Eğer ayrılan kullanıcı Scrum Master ise,
+    listedeki ilk kullanıcı yeni Scrum Master olur.
+  */
+  if (room.masterSocketId === socket.id) {
+    const newMaster = room.participants[0];
+    room.masterSocketId = newMaster.socketId;
+
+    console.log(`Yeni Scrum Master atandı: ${roomCode} - ${newMaster.name}`);
+  }
+
+  room.updatedAt = Date.now();
+
+  socket.data.roomCode = null;
+  socket.data.name = null;
+
+  emitRoomState(roomCode);
+
+  console.log(
+    `Kullanıcı odadan çıkarıldı: ${roomCode} - ${removedParticipant.name} - Sebep: ${reason}`
+  );
+}
+
+/*
   Her yeni Socket.IO bağlantısında bu callback çalışır.
   Her tarayıcı sekmesi ayrı bir socket bağlantısı olarak düşünülebilir.
 */
@@ -613,12 +695,43 @@ socket.on("update_topic", (payload) => {
   console.log(`Tahmin başlığı güncellendi: ${roomCode} - ${room.topic || "(boş)"}`);
 });
 
+/*
+  leave_room:
+  Kullanıcı bilinçli şekilde "Odadan Ayrıl" butonuna bastığında çalışır.
+*/
+socket.on("leave_room", (payload) => {
+  console.log("leave_room event geldi:", socket.id, payload);
+  const requestedRoomCode = normalizeRoomCode(payload?.roomCode || socket.data.roomCode);
+
+  if (!socket.data.roomCode) {
+    socket.emit("error_message", {
+      message: "Zaten aktif bir odada değilsin."
+    });
+    return;
+  }
+
+  if (requestedRoomCode !== socket.data.roomCode) {
+    socket.emit("error_message", {
+      message: "Bu odadan ayrılma yetkin yok."
+    });
+    return;
+  }
+
+  socket.emit("left_room", {
+    roomCode: socket.data.roomCode
+  });
+
+  removeSocketFromRoom(socket, "manual_leave");
+});
+
   /*
-    Şu an disconnect sadece log basıyor.
-    Kullanıcıyı odadan çıkarma işlemini ileride leave_room/disconnect gününde ekleyeceğiz.
+    disconnect:
+    Kullanıcı sekmeyi kapatırsa, interneti koparsa veya socket bağlantısı düşerse çalışır.
+    Bu durumda kullanıcı odadan temizlenir.
   */
   socket.on("disconnect", () => {
-    console.log("Kullanıcı ayrıldı:", socket.id);
+    removeSocketFromRoom(socket, "disconnect");
+    console.log("Kullanıcı bağlantısı koptu:", socket.id);
   });
 });
 

@@ -413,6 +413,11 @@ function renderRoomScreen() {
           })
           .join("")}
       </ul>
+      <div class="room-actions">
+        <button id="leaveRoomButton" class="leave-button" type="button">
+          Odadan Ayrıl
+        </button>
+      </div>
     </section>
 
     ${renderConnectionCard()}
@@ -459,6 +464,12 @@ if (topicInput) {
       handleUpdateTopic();
     }
   });
+}
+
+const leaveRoomButton = document.getElementById("leaveRoomButton");
+
+if (leaveRoomButton) {
+  leaveRoomButton.addEventListener("click", handleLeaveRoom);
 }
 
 }
@@ -740,6 +751,30 @@ async function handleCopyInviteLink() {
 }
 
 /*
+  Kullanıcı "Odadan Ayrıl" butonuna bastığında çalışır.
+  Server'a leave_room event'i gönderir.
+*/
+function handleLeaveRoom() {
+  if (!appState.room) {
+    appState.errorMessage = "Aktif oda bulunamadı.";
+    render();
+    return;
+  }
+
+  const shouldLeave = window.confirm("Odadan ayrılmak istediğine emin misin?");
+
+  if (!shouldLeave) {
+    return;
+  }
+
+  socket.emit("leave_room", {
+    roomCode: appState.room.code
+  });
+
+  console.log("Odadan ayrılma isteği gönderildi.");
+}
+
+/*
   Socket bağlantısı başarılı olduğunda çalışır.
   socket.id mevcut tarayıcı sekmesinin geçici kimliğidir.
 */
@@ -852,6 +887,24 @@ socket.on("room_state", (roomState) => {
 */
 socket.on("error_message", ({ message }) => {
   appState.errorMessage = message || "Bir hata oluştu.";
+  render();
+});
+
+/*
+  Server kullanıcının odadan başarıyla ayrıldığını bildirdiğinde çalışır.
+  Kullanıcı ana ekrana döner.
+*/
+socket.on("left_room", () => {
+  console.log("Odadan ayrılma onayı geldi.");
+
+  appState.screen = "home";
+  appState.room = null;
+  appState.selectedVote = null;
+  appState.currentUser.isMaster = false;
+  appState.joinRoomCode = "";
+  appState.errorMessage = "";
+  appState.successMessage = "Odadan ayrıldın.";
+
   render();
 });
 
