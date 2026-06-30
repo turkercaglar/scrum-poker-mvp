@@ -35,8 +35,51 @@ const appState = {
   },
   room: null,
   selectedVote: null,
-  errorMessage: ""
+  joinRoomCode: getInitialRoomCodeFromUrl(),
+  errorMessage: "",
+  successMessage: ""
 };
+
+/*
+  URL içindeki ?room= parametresini okur.
+  Davet linkiyle gelen kullanıcıda oda kodu inputunu otomatik doldurmak için kullanılır.
+*/
+function getInitialRoomCodeFromUrl() {
+  const params = new URLSearchParams(window.location.search);
+  const roomCode = params.get("room");
+
+  if (!roomCode) {
+    return "";
+  }
+
+  return roomCode.trim().toUpperCase();
+}
+
+/*
+  Mevcut oda koduna göre paylaşılabilir davet linki üretir.
+*/
+function getInviteLink(roomCode) {
+  const url = new URL(window.location.origin + window.location.pathname);
+  url.searchParams.set("room", roomCode);
+
+  return url.toString();
+}
+
+/*
+  Kısa süreli başarılı işlem mesajı göstermek için kullanılır.
+  Toast sistemini ileride daha gelişmiş hale getireceğiz.
+*/
+function setSuccessMessage(message) {
+  appState.successMessage = message;
+  render();
+
+  setTimeout(() => {
+    if (appState.successMessage === message) {
+      appState.successMessage = "";
+      render();
+    }
+  }, 2500);
+}
 
 /*
   HTML içine kullanıcıdan gelen metinleri basmadan önce güvenli hale getirir.
@@ -94,6 +137,12 @@ function renderHomeScreen() {
           : ""
       }
 
+      ${
+        appState.successMessage
+          ? `<div class="success-message">${escapeHtml(appState.successMessage)}</div>`
+          : ""
+      }
+
       <div class="form-group">
         <label for="nameInput">Adınız</label>
         <input
@@ -120,6 +169,7 @@ function renderHomeScreen() {
           type="text"
           maxlength="6"
           placeholder="Örn: X7B9K2"
+          value="${escapeHtml(appState.joinRoomCode)}"
         />
       </div>
 
@@ -160,11 +210,18 @@ function renderRoomScreen() {
     </section>
 
     <section class="card">
-       ${
+      ${
         appState.errorMessage
           ? `<div class="error-message">${escapeHtml(appState.errorMessage)}</div>`
           : ""
       }
+
+      ${
+       appState.successMessage
+         ? `<div class="success-message">${escapeHtml(appState.successMessage)}</div>`
+         : ""
+      }
+
       <div class="room-header">
         <div>
           <span class="muted">Oda Kodu</span>
@@ -175,6 +232,29 @@ function renderRoomScreen() {
           ${appState.currentUser.isMaster ? "Scrum Master" : "Katılımcı"}
         </span>
       </div>
+
+      ${
+        appState.currentUser.isMaster
+          ? `
+            <div class="invite-box">
+              <label for="inviteLinkInput">Davet Linki</label>
+
+              <div class="invite-row">
+                <input
+                  id="inviteLinkInput"
+                  type="text"
+                  readonly
+                  value="${escapeHtml(getInviteLink(room.code))}"
+                />
+
+                <button id="copyInviteLinkButton" type="button">
+                  Kopyala
+                </button>
+              </div>
+            </div>
+          `
+          : ""
+      }
 
       <div class="room-meta">
         <div>
@@ -363,6 +443,12 @@ if (resetVotesButton) {
 const updateTopicButton = document.getElementById("updateTopicButton");
 const topicInput = document.getElementById("topicInput");
 
+const copyInviteLinkButton = document.getElementById("copyInviteLinkButton");
+
+if (copyInviteLinkButton) {
+  copyInviteLinkButton.addEventListener("click", handleCopyInviteLink);
+}
+
 if (updateTopicButton) {
   updateTopicButton.addEventListener("click", handleUpdateTopic);
 }
@@ -494,6 +580,12 @@ function handleJoinRoom() {
 
   const name = nameInput.value.trim();
   const roomCode = roomCodeInput.value.trim();
+  appState.joinRoomCode = roomCode.toUpperCase();
+
+  socket.emit("join_room", {
+  name,
+  roomCode: appState.joinRoomCode
+  });
 
   if (!name) {
     appState.errorMessage = "Lütfen adınızı girin.";
@@ -612,6 +704,39 @@ function handleUpdateTopic() {
   });
 
   console.log("Tahmin başlığı güncelleme isteği gönderildi:", topic);
+}
+
+/*
+  Scrum Master davet linkini kopyalamak istediğinde çalışır.
+*/
+async function handleCopyInviteLink() {
+  if (!appState.room) {
+    appState.errorMessage = "Aktif oda bulunamadı.";
+    render();
+    return;
+  }
+
+  const inviteLink = getInviteLink(appState.room.code);
+
+  try {
+    await navigator.clipboard.writeText(inviteLink);
+    appState.errorMessage = "";
+    setSuccessMessage("Davet linki kopyalandı.");
+  } catch (error) {
+    /*
+      Bazı tarayıcılarda veya güvenli olmayan ortamlarda clipboard API çalışmayabilir.
+      Bu durumda basit fallback yöntemini kullanıyoruz.
+    */
+    const temporaryInput = document.createElement("input");
+    temporaryInput.value = inviteLink;
+    document.body.appendChild(temporaryInput);
+    temporaryInput.select();
+    document.execCommand("copy");
+    document.body.removeChild(temporaryInput);
+
+    appState.errorMessage = "";
+    setSuccessMessage("Davet linki kopyalandı.");
+  }
 }
 
 /*
