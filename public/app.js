@@ -138,7 +138,21 @@ const translations = {
     INVALID_MASTER_TARGET: "Yeni Scrum Master seçimi geçerli değil.",
     ONLY_MASTER_CAN_TRANSFER: "Scrum Master rolünü sadece mevcut Scrum Master devredebilir.",
     ALREADY_MASTER: "Zaten Scrum Master sensin.",
-    TARGET_USER_NOT_FOUND: "Seçilen kullanıcı odada bulunamadı."
+    TARGET_USER_NOT_FOUND: "Seçilen kullanıcı odada bulunamadı.",
+
+    homeBadge: "Gerçek zamanlı takım tahmini",
+    homeFeatureRealtime: "Canlı oda",
+    homeFeatureBlindVoting: "Gizli oylama",
+    homeFeatureSummary: "Oy dağılımı",
+    createRoomHelp: "Yeni bir tahmin oturumu başlat.",
+    joinRoomHelp: "Takım arkadaşının paylaştığı oda kodunu gir.",
+    sessionBoard: "Oturum Panosu",
+    roomOverview: "Oda Özeti",
+    teamPanel: "Takım",
+    votesCompleted: "Oy Tamamlanma",
+    roundStatus: "Tur Durumu",
+    roundOpen: "Oylama açık",
+    roundRevealed: "Oylar açıldı",
   },
 
   en: {
@@ -234,7 +248,21 @@ const translations = {
     INVALID_MASTER_TARGET: "New Scrum Master selection is invalid.",
     ONLY_MASTER_CAN_TRANSFER: "Only the current Scrum Master can transfer the Scrum Master role.",
     ALREADY_MASTER: "You are already the Scrum Master.",
-    TARGET_USER_NOT_FOUND: "Selected user was not found in the room."
+    TARGET_USER_NOT_FOUND: "Selected user was not found in the room.",
+
+    homeBadge: "Real-time team estimation",
+    homeFeatureRealtime: "Live room",
+    homeFeatureBlindVoting: "Blind voting",
+    homeFeatureSummary: "Vote summary",
+    createRoomHelp: "Start a new estimation session.",
+    joinRoomHelp: "Enter the room code shared by your teammate.",
+    sessionBoard: "Session Board",
+    roomOverview: "Room Overview",
+    teamPanel: "Team",
+    votesCompleted: "Votes Completed",
+    roundStatus: "Round Status",
+    roundOpen: "Voting open",
+    roundRevealed: "Votes revealed",
   }
 };
 
@@ -403,61 +431,94 @@ function getConnectionStatusText() {
 */
 function renderHomeScreen() {
   appElement.innerHTML = `
-    ${renderLanguageSwitcher()}
-
-    <section class="hero">
-      <h1>${t("appTitle")}</h1>
-      <p>${t("appSubtitle")}</p>
-    </section>
-
-    <section class="card">
-      ${
-        appState.errorMessage
-          ? `<div class="error-message">${escapeHtml(appState.errorMessage)}</div>`
-          : ""
-      }
-
-      ${
-        appState.successMessage
-          ? `<div class="success-message">${escapeHtml(appState.successMessage)}</div>`
-          : ""
-      }
-
-      <div class="form-group">
-        <label for="nameInput">${t("yourName")}</label>
-
-        <input
-          id="nameInput"
-          type="text"
-          maxlength="24"
-          placeholder="${t("namePlaceholder")}"
-          value="${escapeHtml(appState.currentUser.name || "")}"
-        />
+    <div class="topbar">
+      <div class="brand-mini">
+        <span class="brand-dot"></span>
+        <span>${t("appTitle")}</span>
       </div>
 
-      <button id="createRoomButton" type="button">
-        ${t("createRoom")}
-      </button>
+      ${renderLanguageSwitcher()}
+    </div>
 
-      <div class="divider">
-        ${t("orJoinExistingRoom")}
+    <section class="home-layout">
+      <div class="home-hero">
+        <div class="eyebrow">
+          ${t("homeBadge")}
+        </div>
+
+        <h1>${t("appTitle")}</h1>
+        <p>${t("appSubtitle")}</p>
+
+        <div class="feature-pills">
+          <span>${t("homeFeatureRealtime")}</span>
+          <span>${t("homeFeatureBlindVoting")}</span>
+          <span>${t("homeFeatureSummary")}</span>
+        </div>
       </div>
 
-      <div class="form-group">
-        <label for="roomCodeInput">${t("roomCode")}</label>
+      <section class="card home-card">
+        ${
+          appState.errorMessage
+            ? `<div class="error-message">${escapeHtml(appState.errorMessage)}</div>`
+            : ""
+        }
 
-        <input
-          id="roomCodeInput"
-          type="text"
-          maxlength="6"
-          placeholder="${t("roomCodePlaceholder")}"
-          value="${escapeHtml(appState.joinRoomCode)}"
-        />
-      </div>
+        ${
+          appState.successMessage
+            ? `<div class="success-message">${escapeHtml(appState.successMessage)}</div>`
+            : ""
+        }
 
-      <button id="joinRoomButton" class="secondary-button" type="button">
-        ${t("joinRoom")}
-      </button>
+        <div class="home-card-section">
+          <div class="home-card-heading">
+            <h2>${t("createRoom")}</h2>
+            <p>${t("createRoomHelp")}</p>
+          </div>
+
+          <div class="form-group">
+            <label for="nameInput">${t("yourName")}</label>
+
+            <input
+              id="nameInput"
+              type="text"
+              maxlength="24"
+              placeholder="${t("namePlaceholder")}"
+              value="${escapeHtml(appState.currentUser.name || "")}"
+            />
+          </div>
+
+          <button id="createRoomButton" class="primary-action" type="button">
+            ${t("createRoom")}
+          </button>
+        </div>
+
+        <div class="divider">
+          ${t("or")}
+        </div>
+
+        <div class="home-card-section">
+          <div class="home-card-heading">
+            <h2>${t("joinRoom")}</h2>
+            <p>${t("joinRoomHelp")}</p>
+          </div>
+
+          <div class="form-group">
+            <label for="roomCodeInput">${t("roomCode")}</label>
+
+            <input
+              id="roomCodeInput"
+              type="text"
+              maxlength="6"
+              placeholder="${t("roomCodePlaceholder")}"
+              value="${escapeHtml(appState.joinRoomCode)}"
+            />
+          </div>
+
+          <button id="joinRoomButton" class="join-button secondary-action" type="button">
+            ${t("joinRoom")}
+          </button>
+        </div>
+      </section>
     </section>
 
     ${IS_DEVELOPMENT ? renderConnectionCard() : ""}
@@ -479,261 +540,330 @@ function renderHomeScreen() {
 function renderRoomScreen() {
   const room = appState.room;
   const participantCount = room.participants.length;
+  const votedCount = room.voteProgress?.votedCount || 0;
+  const voteProgressPercent =
+    participantCount > 0 ? Math.round((votedCount / participantCount) * 100) : 0;
 
   appElement.innerHTML = `
-    ${renderLanguageSwitcher()}
+    <div class="topbar">
+      <div class="brand-mini">
+        <span class="brand-dot"></span>
+        <span>${t("appTitle")}</span>
+      </div>
 
-    <section class="hero">
-      <h1>${t("appTitle")}</h1>
-      <p>
+      ${renderLanguageSwitcher()}
+    </div>
+
+    <section class="room-dashboard">
+      <div class="room-dashboard-header">
+        <div>
+          <div class="eyebrow">${t("sessionBoard")}</div>
+
+          <h1>${t("appTitle")}</h1>
+
+          <p>
+            ${
+              appState.currentUser.isMaster
+                ? t("masterRoomDescription")
+                : t("participantRoomDescription")
+            }
+          </p>
+        </div>
+      </div>
+
+      <section class="card room-card">
         ${
-          appState.currentUser.isMaster
-            ? t("masterRoomDescription")
-            : t("participantRoomDescription")
+          appState.errorMessage
+            ? `<div class="error-message">${escapeHtml(appState.errorMessage)}</div>`
+            : ""
         }
-      </p>
-    </section>
-
-    <section class="card">
-      ${
-        appState.errorMessage
-          ? `<div class="error-message">${escapeHtml(appState.errorMessage)}</div>`
-          : ""
-      }
-
-      ${
-       appState.successMessage
-         ? `<div class="success-message">${escapeHtml(appState.successMessage)}</div>`
-         : ""
-      }
-
-      <div class="room-header">
-        <div>
-          <span class="muted">${t("roomCode")}</span>
-          <h2>${escapeHtml(room.code)}</h2>
-        </div>
-
-        <span class="role-badge">
-          ${appState.currentUser.isMaster ? t("scrumMaster") : t("participant")}
-        </span>
-      </div>
-
-      ${
-        appState.currentUser.isMaster
-          ? `
-            <div class="invite-box">
-              <label for="inviteLinkInput">${t("inviteLink")}</label>
-
-              <div class="invite-row">
-                <input
-                  id="inviteLinkInput"
-                  type="text"
-                  readonly
-                  value="${escapeHtml(getInviteLink(room.code))}"
-                />
-
-                <button id="copyInviteLinkButton" type="button">
-                  ${t("copy")}
-                </button>
-              </div>
-            </div>
-          `
-          : ""
-      }
-
-      <div class="room-meta">
-        <div>
-          <span class="muted">${t("participantCount")}</span>
-          <strong>${participantCount}</strong>
-        </div>
-
-        <div>
-          <span class="muted">${t("voteProgress")}</span>
-          <strong>${room.voteProgress.votedCount} / ${room.voteProgress.totalCount}</strong>
-        </div>
-      </div>
-
-      <div class="info-box">
-        ${t("roomStoredInMemory")}
-      </div>
-
-      <div class="topic-box">
-        <div class="section-title topic-title">
-          <h3>${t("estimatedWork")}</h3>
-        </div>
 
         ${
-          appState.currentUser.isMaster
-            ? `
-              <div class="topic-display">
+          appState.successMessage
+            ? `<div class="success-message">${escapeHtml(appState.successMessage)}</div>`
+            : ""
+        }
+
+        <div class="room-banner">
+          <div class="room-header">
+            <div>
+              <span class="muted">${t("roomCode")}</span>
+              <h2>${escapeHtml(room.code)}</h2>
+            </div>
+
+            <span class="role-badge">
+              ${appState.currentUser.isMaster ? t("scrumMaster") : t("participant")}
+            </span>
+          </div>
+        </div>
+
+        <div class="room-grid">
+          <div class="room-main-column">
+            <section class="room-panel">
+              <div class="panel-heading">
+                <h3>${t("estimatedWork")}</h3>
+              </div>
+
+              <div class="topic-box">
                 ${
-                  room.topic
+                  appState.currentUser.isMaster
                     ? `
-                      <span class="muted">${t("currentTopic")}</span>
-                      <strong>${escapeHtml(room.topic)}</strong>
+                      <div class="topic-display">
+                        ${
+                          room.topic
+                            ? `
+                              <span class="muted">${t("currentTopic")}</span>
+                              <strong>${escapeHtml(room.topic)}</strong>
+                            `
+                            : `<span class="muted">${t("noTopicYet")}</span>`
+                        }
+                      </div>
+
+                      <div class="topic-form">
+                        <input
+                          id="topicInput"
+                          type="text"
+                          maxlength="80"
+                          placeholder="${t("topicPlaceholder")}"
+                          value="${escapeHtml(room.topic || "")}"
+                        />
+
+                        <button id="updateTopicButton" type="button">
+                          ${t("update")}
+                        </button>
+                      </div>
                     `
-                    : `<span class="muted">${t("noTopicYet")}</span>`
+                    : `
+                      <div class="topic-display">
+                        ${
+                          room.topic
+                            ? escapeHtml(room.topic)
+                            : `<span class="muted">${t("noTopicYet")}</span>`
+                        }
+                      </div>
+                    `
                 }
               </div>
+            </section>
 
-              <div class="topic-form">
-                <input
-                  id="topicInput"
-                  type="text"
-                  maxlength="80"
-                  placeholder="${t("topicPlaceholder")}"
-                  value="${escapeHtml(room.topic || "")}"
-                />
-
-                <button id="updateTopicButton" type="button">
-                  ${t("update")}
-                </button>
+            <section class="room-panel">
+              <div class="panel-heading">
+                <h3>${t("votingCards")}</h3>
               </div>
-            `
-            : `
-              <div class="topic-display">
-                ${
-                  room.topic
-                    ? escapeHtml(room.topic)
-                    : `<span class="muted">Henüz tahmin başlığı girilmedi.</span>`
-                }
+
+              
+              <div class="voting-table">
+                <div class="vote-grid">
+                  ${VOTING_CARDS.map((card) => {
+                    const isSelected = appState.selectedVote === card;
+
+                   return `
+                    <button
+                      class="vote-card ${isSelected ? "selected" : ""} ${
+                        card === "?" ? "special-card" : ""
+                      }"
+                      type="button"
+                      data-vote="${escapeHtml(card)}"
+                      ${room.votesRevealed ? "disabled" : ""}
+                  >
+                    <span class="card-corner top-left">${escapeHtml(card)}</span>
+
+                    <span class="card-center-wrap">
+                      <span class="card-center">${escapeHtml(card)}</span>
+                      <span class="card-subtitle">SP</span>
+                    </span>
+
+                    <span class="card-corner bottom-right">${escapeHtml(card)}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+
+
+          ${renderVoteSummary()}
+        </div>
+
+              ${
+                appState.selectedVote
+                  ? `
+                    <div class="selected-vote-info">
+                      ${t("selectedCard")} <strong>${escapeHtml(appState.selectedVote)}</strong>
+                      <br />
+                      <span class="muted">
+                        ${
+                          room.votesRevealed
+                            ? t("voteRevealedInfo")
+                            :  t("voteHiddenInfo")
+                        }
+                      </span>
+                    </div>
+                  `
+                  : `
+                    <div class="selected-vote-info muted">
+                      ${t("noCardSelected")}
+                    </div>
+                  `
+              }
+
+              ${
+                appState.currentUser.isMaster
+                  ? `
+                    <div class="master-controls">
+                      <button
+                        id="revealVotesButton"
+                        type="button"
+                        ${room.votesRevealed ? "disabled" : ""}
+                      >
+                        ${t("revealVotes")}
+                      </button>
+
+                      <button id="resetVotesButton" class="reset-button" type="button">
+                        ${t("resetVotes")}
+                      </button>
+                    </div>
+                  `
+                  : ""
+              }
+
+              ${renderVoteSummary()}
+            </section>
+          </div>
+
+          <aside class="room-side-column">
+            <section class="room-panel side-panel">
+              <div class="panel-heading">
+                <h3>${t("roomOverview")}</h3>
               </div>
-            `
-        }
-      </div>
 
-      </div>
+              ${
+                appState.currentUser.isMaster
+                  ? `
+                    <div class="invite-box">
+                      <label for="inviteLinkInput">${t("inviteLink")}</label>
 
-      <div class="section-title">
-        <h3>${t("votingCards")}</h3>
-      </div>
+                      <div class="invite-row">
+                        <input
+                          id="inviteLinkInput"
+                          type="text"
+                          readonly
+                          value="${escapeHtml(getInviteLink(room.code))}"
+                        />
 
-      <div class="voting-cards">
-        ${VOTING_CARDS.map((card) => {
-          const isSelected = appState.selectedVote === card;
+                        <button id="copyInviteLinkButton" type="button">
+                          ${t("copy")}
+                        </button>
+                      </div>
+                    </div>
+                  `
+                  : ""
+              }
 
-          return `
-            <button
-              class="vote-card ${isSelected ? "selected" : ""}"
-              data-vote="${escapeHtml(card)}"
-              type="button"
-              ${room.votesRevealed ? "disabled" : ""}
-            >
-              ${escapeHtml(card)}
-            </button>
-          `;
-        }).join("")}
-      </div>
-
-      ${
-        appState.selectedVote
-          ? `
-            <div class="selected-vote-info">
-              ${t("selectedCard")} <strong>${escapeHtml(appState.selectedVote)}</strong>
-              <br />
-              <span class="muted">
-                ${
-                  room.votesRevealed
-                    ? `${t("voteRevealedInfo")}`
-                  : `${t("voteHiddenInfo")}`
-                }
-              </span>
-            </div>
-          `
-          : `
-            <div class="selected-vote-info muted">
-              ${t("noCardSelected")}
-            </div>
-          `
-      }
-
-      ${
-        appState.currentUser.isMaster
-          ? `
-            <div class="master-controls">
-              <button
-                id="revealVotesButton"
-                type="button"
-                ${room.votesRevealed ? "disabled" : ""}
-              >
-                ${t("revealVotes")}
-              </button>
-
-              <button
-                id="resetVotesButton"
-                class="reset-button"
-                type="button"
-              >
-                ${t("resetVotes")}
-              </button>
-            </div>
-          `
-          : ""
-      }
-
-      ${renderVoteSummary()}
-
-      <div class="section-title">
-        <h3>${t("participants")}</h3>
-      </div>
-
-      <ul class="participant-list">
-        ${room.participants
-          .map((participant) => {
-            const isCurrentUser = participant.socketId === socket.id;
-
-            return `
-              <li class="${isCurrentUser ? "current-user" : ""}">
-                <div class="participant-main">
-                  <span class="participant-name">
-                    ${escapeHtml(participant.name)}
-                    ${isCurrentUser ? `<small>${t("you")}</small>` : ""}
-                  </span>
-
-                  <div class="participant-role-actions">
-                    ${
-                      participant.isMaster
-                        ? `<strong class="master-label">${t("scrumMaster")}</strong>`
-                        : `<span class="participant-label">${t("participant")}</span>`
-                    }
-
-                    ${
-                      appState.currentUser.isMaster && !participant.isMaster
-                        ? `
-                          <button
-                            class="transfer-master-button"
-                            type="button"
-                            data-target-socket-id="${escapeHtml(participant.socketId)}"
-                          >
-                            ${t("makeMaster")}
-                          </button>
-                        `
-                        : ""
-                    }
-                  </div>
+              <div class="room-meta">
+                <div>
+                  <span class="muted">${t("participantCount")}</span>
+                  <strong>${participantCount}</strong>
                 </div>
 
-                <span class="vote-status">
-                  ${
-                    room.votesRevealed
-                      ? participant.vote
-                        ? `${t("vote")}: ${escapeHtml(participant.vote)}`
-                        : t("noVote")
-                      : participant.hasVoted
-                        ? t("voteUsed")
-                        : t("waitingForVote")
-                  }
-                </span>
-              </li>
-            `;
-          })
-          .join("")}
-      </ul>
-      <div class="room-actions">
-        <button id="leaveRoomButton" class="leave-button" type="button">
-          ${t("leaveRoom")}
-        </button>
-      </div>
+                <div>
+                  <span class="muted">${t("voteProgress")}</span>
+                  <strong>${votedCount} / ${participantCount}</strong>
+                </div>
+              </div>
+
+              <div class="progress-card">
+                <div class="progress-header">
+                  <span>${t("votesCompleted")}</span>
+                  <strong>${voteProgressPercent}%</strong>
+                </div>
+
+                <div class="progress-track">
+                  <div
+                    class="progress-fill"
+                    style="width: ${voteProgressPercent}%"
+                  ></div>
+                </div>
+
+                <div class="round-status">
+                  <span>${t("roundStatus")}</span>
+                  <strong>
+                    ${room.votesRevealed ? t("roundRevealed") : t("roundOpen")}
+                  </strong>
+                </div>
+              </div>
+
+              <div class="info-box">
+                ${t("roomStoredInMemory")}
+              </div>
+            </section>
+
+            <section class="room-panel side-panel">
+              <div class="panel-heading">
+                <h3>${t("teamPanel")}</h3>
+              </div>
+
+              <ul class="participant-list">
+                ${room.participants
+                  .map((participant) => {
+                    const isCurrentUser =
+                      participant.socketId === appState.currentUser.socketId;
+
+                    return `
+                      <li class="${isCurrentUser ? "current-user" : ""}">
+                        <div class="participant-main">
+                          <span class="participant-name">
+                            ${escapeHtml(participant.name)}
+                            ${isCurrentUser ? `<small>${t("you")}</small>` : ""}
+                          </span>
+
+                          <div class="participant-role-actions">
+                            ${
+                              participant.isMaster
+                                ? `<strong class="master-label">${t("scrumMaster")}</strong>`
+                                : `<span class="participant-label">${t("participant")}</span>`
+                            }
+
+                            ${
+                              appState.currentUser.isMaster && !participant.isMaster
+                                ? `
+                                  <button
+                                    class="transfer-master-button"
+                                    type="button"
+                                    data-target-socket-id="${escapeHtml(participant.socketId)}"
+                                  >
+                                    ${t("makeMaster")}
+                                  </button>
+                                `  
+                                : ""
+                            }
+                          </div>
+                        </div>
+
+                        <span class="vote-status">
+                          ${
+                            room.votesRevealed
+                              ? participant.vote
+                                ? `${t("vote")}: ${escapeHtml(participant.vote)}`
+                                : t("noVote")
+                              : participant.hasVoted
+                                ? t("voteUsed")
+                                : t("waitingForVote")
+                          }
+                        </span>
+                      </li>
+                    `;
+                  })
+                  .join("")}
+              </ul>
+
+              <div class="room-actions">
+                <button id="leaveRoomButton" class="leave-button" type="button">
+                  ${t("leaveRoom")}
+                </button>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </section>
     </section>
 
     ${IS_DEVELOPMENT ? renderConnectionCard() : ""}
