@@ -572,3 +572,37 @@ button:disabled,
 .leave-button:hover {
   background: #334155;
 }
+
+/* =========================
+   Scrum Master Devretme
+========================= */
+
+.participant-role-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.transfer-master-button {
+  width: auto;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.transfer-master-button:hover {
+  background: #d97706;
+}
+
+.topic-display {
+  margin-bottom: 12px;
+}
+
+.topic-display strong {
+  display: block;
+  margin-top: 4px;
+}

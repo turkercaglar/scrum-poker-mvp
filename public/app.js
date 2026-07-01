@@ -280,6 +280,17 @@ function renderRoomScreen() {
         ${
           appState.currentUser.isMaster
             ? `
+              <div class="topic-display">
+                ${
+                  room.topic
+                    ? `
+                      <span class="muted">Mevcut başlık:</span>
+                      <strong>${escapeHtml(room.topic)}</strong>
+                    `
+                    : `<span class="muted">Henüz tahmin başlığı girilmedi.</span>`
+                }
+              </div>
+
               <div class="topic-form">
                 <input
                   id="topicInput"
@@ -304,6 +315,8 @@ function renderRoomScreen() {
               </div>
             `
         }
+      </div>
+      
       </div>
 
       <div class="section-title">
@@ -392,11 +405,27 @@ function renderRoomScreen() {
                     ${isCurrentUser ? `<small>Sen</small>` : ""}
                   </span>
 
-                  ${
-                    participant.isMaster
+                  <div class="participant-role-actions">
+                    ${
+                      participant.isMaster
                       ? `<strong class="master-label">Scrum Master</strong>`
                       : `<span class="participant-label">Katılımcı</span>`
-                  }
+                    }
+
+                    ${
+                      appState.currentUser.isMaster && !participant.isMaster
+                        ? `
+                          <button
+                            class="transfer-master-button"
+                            type="button"
+                            data-target-socket-id="${escapeHtml(participant.socketId)}"
+                          >
+                            Master Yap
+                          </button>
+                        `
+                        : ""
+                    }
+                  </div>
                 </div>
 
                 <span class="vote-status">
@@ -471,6 +500,12 @@ const leaveRoomButton = document.getElementById("leaveRoomButton");
 if (leaveRoomButton) {
   leaveRoomButton.addEventListener("click", handleLeaveRoom);
 }
+
+document.querySelectorAll(".transfer-master-button").forEach((button) => {
+  button.addEventListener("click", () => {
+    handleTransferMaster(button.dataset.targetSocketId);
+  });
+});
 
 }
 
@@ -772,6 +807,49 @@ function handleLeaveRoom() {
   });
 
   console.log("Odadan ayrılma isteği gönderildi.");
+}
+
+/*
+  Scrum Master rolünü başka bir katılımcıya devretmek için çalışır.
+  Gerçek yetki kontrolü server tarafında transfer_master event'i içinde yapılır.
+*/
+function handleTransferMaster(targetSocketId) {
+  if (!appState.room) {
+    appState.errorMessage = "Aktif oda bulunamadı.";
+    render();
+    return;
+  }
+
+  if (!appState.currentUser.isMaster) {
+    appState.errorMessage = "Bu işlemi sadece Scrum Master yapabilir.";
+    render();
+    return;
+  }
+
+  const targetParticipant = appState.room.participants.find(
+    (participant) => participant.socketId === targetSocketId
+  );
+
+  if (!targetParticipant) {
+    appState.errorMessage = "Seçilen kullanıcı bulunamadı.";
+    render();
+    return;
+  }
+
+  const shouldTransfer = window.confirm(
+    `${targetParticipant.name} yeni Scrum Master olsun mu?`
+  );
+
+  if (!shouldTransfer) {
+    return;
+  }
+
+  socket.emit("transfer_master", {
+    roomCode: appState.room.code,
+    targetSocketId
+  });
+
+  console.log("Scrum Master devretme isteği gönderildi:", targetParticipant.name);
 }
 
 /*

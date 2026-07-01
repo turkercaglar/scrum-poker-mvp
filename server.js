@@ -696,6 +696,79 @@ socket.on("update_topic", (payload) => {
 });
 
 /*
+  transfer_master:
+  Mevcut Scrum Master, Scrum Master rolünü odadaki başka bir katılımcıya devredebilir.
+
+  Kurallar:
+  - Sadece mevcut Scrum Master bu işlemi yapabilir.
+  - Aynı anda sadece 1 Scrum Master olur.
+  - Yeni Master atanırsa eski Master otomatik Katılımcı olur.
+*/
+socket.on("transfer_master", (payload) => {
+  const roomCode = normalizeRoomCode(payload?.roomCode);
+  const targetSocketId = payload?.targetSocketId;
+
+  const roomCodeError = validateRoomCode(roomCode);
+
+  if (roomCodeError) {
+    socket.emit("error_message", {
+      message: roomCodeError
+    });
+    return;
+  }
+
+  if (typeof targetSocketId !== "string" || !targetSocketId.trim()) {
+    socket.emit("error_message", {
+      message: "Yeni Scrum Master seçimi geçerli değil."
+    });
+    return;
+  }
+
+  const room = rooms.get(roomCode);
+
+  if (!room) {
+    socket.emit("error_message", {
+      message: "Oda bulunamadı."
+    });
+    return;
+  }
+
+  if (!isRoomMaster(socket, room)) {
+    socket.emit("error_message", {
+      message: "Scrum Master rolünü sadece mevcut Scrum Master devredebilir."
+    });
+    return;
+  }
+
+  if (targetSocketId === socket.id) {
+    socket.emit("error_message", {
+      message: "Zaten Scrum Master sensin."
+    });
+    return;
+  }
+
+  const targetParticipant = room.participants.find(
+    (participant) => participant.socketId === targetSocketId
+  );
+
+  if (!targetParticipant) {
+    socket.emit("error_message", {
+      message: "Seçilen kullanıcı odada bulunamadı."
+    });
+    return;
+  }
+
+  room.masterSocketId = targetParticipant.socketId;
+  room.updatedAt = Date.now();
+
+  emitRoomState(roomCode);
+
+  console.log(
+    `Scrum Master devredildi: ${roomCode} - Yeni Master: ${targetParticipant.name}`
+  );
+});
+
+/*
   leave_room:
   Kullanıcı bilinçli şekilde "Odadan Ayrıl" butonuna bastığında çalışır.
 */
