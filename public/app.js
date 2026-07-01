@@ -679,53 +679,51 @@ function renderRoomScreen() {
               }).join("")}
             </div>
 
+          ${
+            appState.selectedVote
+              ? `
+                <div class="selected-vote-info">
+                  ${t("selectedCard")} <strong>${escapeHtml(appState.selectedVote)}</strong>
+                  <br />
+                  <span class="muted">
+                    ${
+                      room.votesRevealed
+                        ? t("voteRevealedInfo")
+                        : t("voteHiddenInfo")
+                    }
+                  </span>
+                </div>
+              `
+              : `
+                <div class="selected-vote-info muted">
+                  ${t("noCardSelected")}
+                </div>
+              `
+          }
+
+          ${
+            appState.currentUser.isMaster
+              ? `
+                <div class="master-controls">
+                  <button
+                    id="revealVotesButton"
+                    type="button"
+                    ${room.votesRevealed ? "disabled" : ""}
+                  >
+                    ${t("revealVotes")}
+                  </button>
+
+                  <button id="resetVotesButton" class="reset-button" type="button">
+                    ${t("resetVotes")}
+                  </button>
+                </div>
+              `
+              : ""
+          }
 
           ${renderVoteSummary()}
         </div>
 
-              ${
-                appState.selectedVote
-                  ? `
-                    <div class="selected-vote-info">
-                      ${t("selectedCard")} <strong>${escapeHtml(appState.selectedVote)}</strong>
-                      <br />
-                      <span class="muted">
-                        ${
-                          room.votesRevealed
-                            ? t("voteRevealedInfo")
-                            :  t("voteHiddenInfo")
-                        }
-                      </span>
-                    </div>
-                  `
-                  : `
-                    <div class="selected-vote-info muted">
-                      ${t("noCardSelected")}
-                    </div>
-                  `
-              }
-
-              ${
-                appState.currentUser.isMaster
-                  ? `
-                    <div class="master-controls">
-                      <button
-                        id="revealVotesButton"
-                        type="button"
-                        ${room.votesRevealed ? "disabled" : ""}
-                      >
-                        ${t("revealVotes")}
-                      </button>
-
-                      <button id="resetVotesButton" class="reset-button" type="button">
-                        ${t("resetVotes")}
-                      </button>
-                    </div>
-                  `
-                  : ""
-              }
-
-              ${renderVoteSummary()}
             </section>
           </div>
 
@@ -934,39 +932,53 @@ bindLanguageSwitcherEvents();
   Oylar kapalıyken bu bölüm render edilmez.
 */
 function renderVoteSummary() {
-  const room = appState.room;
-
-  if (!room.votesRevealed || !room.voteSummary) {
+  if (!appState.room || !appState.room.votesRevealed || !appState.room.voteSummary) {
     return "";
   }
 
-  const maxVoteCount = Math.max(...Object.values(room.voteSummary), 1);
+  const summary = appState.room.voteSummary;
+
+  const maxVoteCount = Math.max(
+    ...VOTING_CARDS.map((card) => summary[card] || 0)
+  );
 
   return `
-    <div class="section-title">
-      <h3>${t("voteSummary")}</h3>
-    </div>
-
     <div class="vote-summary">
-      ${VOTING_CARDS.map((card) => {
-        const count = room.voteSummary[card] || 0;
-        const widthPercent = (count / maxVoteCount) * 100;
+      <div class="panel-heading vote-summary-heading">
+        <h3>${t("voteSummary")}</h3>
+      </div>
 
-        return `
-          <div class="vote-summary-row">
-            <span class="vote-summary-card">${escapeHtml(card)}</span>
+      <div class="vote-summary-list">
+        ${VOTING_CARDS.map((card) => {
+          const count = summary[card] || 0;
 
-            <div class="vote-summary-bar-wrapper">
-              <div
-                class="vote-summary-bar"
-                style="width: ${widthPercent}%"
-              ></div>
+          const percentage =
+            appState.room.voteProgress.totalCount > 0
+              ? Math.round((count / appState.room.voteProgress.totalCount) * 100)
+              : 0;
+
+          const isLeading = count > 0 && count === maxVoteCount;
+
+          return `
+            <div class="vote-summary-row ${isLeading ? "is-leading" : ""}">
+              <span class="vote-summary-label">
+                ${escapeHtml(card)}
+              </span>
+
+              <div class="vote-summary-bar">
+                <div
+                  class="vote-summary-bar-fill"
+                  style="width: ${percentage}%"
+                ></div>
+              </div>
+
+              <span class="vote-summary-count">
+                ${count}
+              </span>
             </div>
-
-            <strong>${count}</strong>
-          </div>
-        `;
-      }).join("")}
+          `;
+        }).join("")}
+      </div>
     </div>
   `;
 }
