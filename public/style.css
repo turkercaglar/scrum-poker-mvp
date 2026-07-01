@@ -2385,3 +2385,716 @@ body::after {
     height: 12px;
   }
 }
+
+/* =========================
+   Final - Participant Avatars
+========================= */
+
+.participant-list li {
+  position: relative;
+  padding: 16px;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at top left, rgba(37, 99, 235, 0.08), transparent 28%),
+    linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  border: 1px solid #dbeafe;
+  box-shadow:
+    0 10px 22px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.86);
+}
+
+.participant-list li.current-user {
+  background:
+    radial-gradient(circle at top left, rgba(37, 99, 235, 0.14), transparent 30%),
+    linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+  border-color: #bfdbfe;
+}
+
+.participant-main {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 0;
+}
+
+.participant-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.participant-avatar {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at top left, rgba(255, 255, 255, 0.38), transparent 34%),
+    linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 950;
+  letter-spacing: -0.02em;
+  box-shadow:
+    0 10px 18px rgba(37, 99, 235, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.participant-list li.current-user .participant-avatar {
+  background:
+    radial-gradient(circle at top left, rgba(255, 255, 255, 0.38), transparent 34%),
+    linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+}
+
+.participant-info {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.participant-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: #0f172a;
+  font-size: 15px;
+  font-weight: 950;
+}
+
+.participant-name small {
+  margin-left: 0;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.10);
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.vote-status {
+  color: #64748b;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.participant-role-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Dar sağ panelde daha iyi kırılım */
+@media (max-width: 520px) {
+  .participant-main {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .participant-role-actions {
+    justify-content: flex-start;
+    padding-left: 54px;
+  }
+}
+
+/* Katılımcı oy durumunu daha okunabilir tutar */
+.participant-info {
+  min-width: 0;
+}
+
+.vote-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+/* Katılımcı isim satırını daha dengeli yapar */
+.participant-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  line-height: 1.2;
+}
+
+.participant-name small {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.10);
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+/* Katılımcı kartında rol rozetleri sağda daha stabil dursun */
+.participant-role-actions {
+  flex-shrink: 0;
+}
+
+/* Oy durumu daha temiz görünsün */
+.vote-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+/* =========================
+   Final - Theme Toggle & Dark Mode
+========================= */
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-toggle {
+  width: auto;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(199, 215, 238, 0.9);
+  background: rgba(255, 255, 255, 0.78);
+  color: #0f172a;
+  font-size: 13px;
+  font-weight: 900;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+}
+
+.theme-toggle:hover {
+  background: #ffffff;
+  border-color: #2563eb;
+}
+
+.theme-toggle-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  font-size: 16px;
+}
+
+/* Dark mode base */
+html[data-theme="dark"] body {
+  background:
+    radial-gradient(circle at 8% 18%, rgba(37, 99, 235, 0.24), transparent 30%),
+    radial-gradient(circle at 92% 12%, rgba(34, 197, 94, 0.16), transparent 28%),
+    radial-gradient(circle at 82% 82%, rgba(59, 130, 246, 0.18), transparent 34%),
+    linear-gradient(135deg, #020617 0%, #0f172a 48%, #07111f 100%);
+  color: #e5e7eb;
+}
+
+html[data-theme="dark"] body::before {
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+}
+
+html[data-theme="dark"] body::after {
+  background:
+    radial-gradient(circle, rgba(37, 99, 235, 0.20), transparent 62%);
+}
+
+/* Topbar */
+html[data-theme="dark"] .brand-mini,
+html[data-theme="dark"] .hero h1,
+html[data-theme="dark"] .home-hero h1,
+html[data-theme="dark"] .room-dashboard-header h1,
+html[data-theme="dark"] .card h2,
+html[data-theme="dark"] .card h3,
+html[data-theme="dark"] .panel-heading h3,
+html[data-theme="dark"] label,
+html[data-theme="dark"] .participant-name,
+html[data-theme="dark"] .room-meta strong,
+html[data-theme="dark"] .progress-header strong,
+html[data-theme="dark"] .round-status strong {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] .hero p,
+html[data-theme="dark"] .home-hero p,
+html[data-theme="dark"] .room-dashboard-header p,
+html[data-theme="dark"] .muted,
+html[data-theme="dark"] .vote-status,
+html[data-theme="dark"] .home-card-heading p,
+html[data-theme="dark"] .progress-header span,
+html[data-theme="dark"] .round-status span {
+  color: #94a3b8;
+}
+
+/* Controls */
+html[data-theme="dark"] .theme-toggle,
+html[data-theme="dark"] .language-button {
+  background: rgba(15, 23, 42, 0.78);
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #e5e7eb;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+}
+
+html[data-theme="dark"] .theme-toggle:hover,
+html[data-theme="dark"] .language-button:hover {
+  background: rgba(30, 41, 59, 0.95);
+  border-color: #60a5fa;
+}
+
+html[data-theme="dark"] .language-button.active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+/* Main surfaces */
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .connection-card,
+html[data-theme="dark"] .room-card {
+  background:
+    radial-gradient(circle at top left, rgba(37, 99, 235, 0.10), transparent 34%),
+    radial-gradient(circle at bottom right, rgba(34, 197, 94, 0.08), transparent 32%),
+    #0f172a;
+  border-color: rgba(148, 163, 184, 0.18);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="dark"] .room-grid {
+  background:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.82), rgba(2, 6, 23, 0.92));
+}
+
+html[data-theme="dark"] .room-panel,
+html[data-theme="dark"] .side-panel,
+html[data-theme="dark"] .home-card {
+  background:
+    linear-gradient(180deg, #111827 0%, #0f172a 100%);
+  border-color: rgba(148, 163, 184, 0.22);
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.30),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* Inputs */
+html[data-theme="dark"] input {
+  background: #020617;
+  border-color: rgba(148, 163, 184, 0.30);
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] input::placeholder {
+  color: #64748b;
+}
+
+html[data-theme="dark"] input:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.16);
+}
+
+html[data-theme="dark"] input[readonly] {
+  background: #0f172a;
+}
+
+/* Boxes */
+html[data-theme="dark"] .topic-display,
+html[data-theme="dark"] .selected-vote-info,
+html[data-theme="dark"] .invite-box,
+html[data-theme="dark"] .room-meta > div,
+html[data-theme="dark"] .progress-card {
+  background:
+    linear-gradient(180deg, #0f172a 0%, #111827 100%);
+  border-color: rgba(148, 163, 184, 0.24);
+  color: #e5e7eb;
+}
+
+html[data-theme="dark"] .info-box {
+  background:
+    linear-gradient(135deg, rgba(30, 64, 175, 0.26), rgba(14, 116, 144, 0.18));
+  border-color: rgba(96, 165, 250, 0.42);
+  color: #bfdbfe;
+}
+
+/* Voting table stays dark but gets stronger in dark mode */
+html[data-theme="dark"] .voting-table {
+  border-color: rgba(148, 163, 184, 0.24);
+  background:
+    radial-gradient(circle at 18% 16%, rgba(34, 197, 94, 0.18), transparent 34%),
+    radial-gradient(circle at 82% 84%, rgba(37, 99, 235, 0.30), transparent 38%),
+    linear-gradient(135deg, #052e2b 0%, #020617 48%, #0f172a 100%);
+}
+
+/* Poker cards in dark mode */
+html[data-theme="dark"] .vote-card {
+  border-color: rgba(96, 165, 250, 0.34);
+  background:
+    radial-gradient(circle at 14% 12%, rgba(96, 165, 250, 0.18), transparent 28%),
+    radial-gradient(circle at 86% 88%, rgba(34, 197, 94, 0.10), transparent 30%),
+    linear-gradient(160deg, #1e293b 0%, #0f172a 58%, #020617 100%);
+  color: #f8fafc;
+  box-shadow:
+    0 16px 34px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme="dark"] .vote-card::before {
+  background:
+    linear-gradient(
+      120deg,
+      rgba(96, 165, 250, 0.18),
+      rgba(255, 255, 255, 0.06),
+      rgba(34, 197, 94, 0.10)
+    );
+}
+
+html[data-theme="dark"] .card-center {
+  color: #f8fafc;
+  text-shadow: none;
+}
+
+html[data-theme="dark"] .card-subtitle {
+  color: #94a3b8;
+}
+
+html[data-theme="dark"] .card-corner {
+  color: #93c5fd;
+}
+
+html[data-theme="dark"] .vote-card.special-card {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(124, 58, 237, 0.22), transparent 28%),
+    radial-gradient(circle at 86% 88%, rgba(168, 85, 247, 0.12), transparent 30%),
+    linear-gradient(160deg, #24113f 0%, #111827 58%, #020617 100%);
+}
+
+html[data-theme="dark"] .vote-card.special-card .card-center,
+html[data-theme="dark"] .vote-card.special-card .card-corner {
+  color: #c4b5fd;
+}
+
+/* Selected card unchanged but slightly brighter */
+html[data-theme="dark"] .vote-card.selected,
+html[data-theme="dark"] .vote-card.selected:hover,
+html[data-theme="dark"] .vote-card.selected:focus,
+html[data-theme="dark"] .vote-card.selected:disabled,
+html[data-theme="dark"] .vote-card.selected:disabled:hover {
+  background:
+    radial-gradient(circle at 16% 14%, rgba(255, 255, 255, 0.24), transparent 30%),
+    radial-gradient(circle at 88% 88%, rgba(147, 197, 253, 0.22), transparent 30%),
+    linear-gradient(160deg, #60a5fa 0%, #2563eb 55%, #1d4ed8 100%);
+}
+
+/* Vote summary */
+html[data-theme="dark"] .vote-summary {
+  background:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.96), rgba(17, 24, 39, 0.96));
+  border-color: rgba(148, 163, 184, 0.22);
+}
+
+html[data-theme="dark"] .vote-summary-row {
+  background: rgba(2, 6, 23, 0.50);
+  border-color: rgba(148, 163, 184, 0.16);
+}
+
+html[data-theme="dark"] .vote-summary-row.is-leading {
+  background:
+    linear-gradient(90deg, rgba(20, 83, 45, 0.46), rgba(30, 64, 175, 0.24));
+  border-color: rgba(74, 222, 128, 0.28);
+}
+
+html[data-theme="dark"] .vote-summary-label {
+  background: #0f172a;
+  border-color: rgba(96, 165, 250, 0.24);
+  color: #e5e7eb;
+}
+
+html[data-theme="dark"] .vote-summary-bar {
+  background: #1e293b;
+}
+
+html[data-theme="dark"] .vote-summary-count {
+  background: linear-gradient(180deg, #1e293b 0%, #020617 100%);
+}
+
+/* Participants */
+html[data-theme="dark"] .participant-list li {
+  background:
+    radial-gradient(circle at top left, rgba(37, 99, 235, 0.12), transparent 28%),
+    linear-gradient(180deg, #111827 0%, #0f172a 100%);
+  border-color: rgba(148, 163, 184, 0.22);
+}
+
+html[data-theme="dark"] .participant-list li.current-user {
+  background:
+    radial-gradient(circle at top left, rgba(37, 99, 235, 0.22), transparent 30%),
+    linear-gradient(180deg, #172554 0%, #111827 100%);
+  border-color: rgba(96, 165, 250, 0.38);
+}
+
+html[data-theme="dark"] .participant-label {
+  background: rgba(148, 163, 184, 0.12);
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"] .master-label,
+html[data-theme="dark"] .role-badge {
+  background: rgba(37, 99, 235, 0.24);
+  color: #bfdbfe;
+}
+
+/* Messages */
+html[data-theme="dark"] .error-message {
+  background: rgba(127, 29, 29, 0.34);
+  color: #fecaca;
+  border-color: rgba(248, 113, 113, 0.36);
+}
+
+html[data-theme="dark"] .success-message {
+  background: rgba(20, 83, 45, 0.34);
+  color: #bbf7d0;
+  border-color: rgba(74, 222, 128, 0.30);
+}
+
+/* Connection card */
+html[data-theme="dark"] .connection-card strong {
+  color: #86efac;
+}
+
+@media (max-width: 520px) {
+  .topbar-actions {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+/* =========================
+   Final - Dark Mode Fixes
+========================= */
+
+/* Dark mode'da bağlantı kartı beyaz kalmasın */
+html[data-theme="dark"] .connection-card {
+  background:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.96), rgba(17, 24, 39, 0.96));
+  border-color: rgba(148, 163, 184, 0.22);
+  color: #e5e7eb;
+}
+
+html[data-theme="dark"] .connection-card span {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"] .connection-card strong {
+  color: #86efac;
+}
+
+/* Dark mode'da Odaya Katıl butonu daha görünür olsun */
+html[data-theme="dark"] .secondary-action,
+html[data-theme="dark"] .join-button {
+  background:
+    linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  color: #ffffff;
+  border: 1px solid rgba(96, 165, 250, 0.45);
+}
+
+html[data-theme="dark"] .secondary-action:hover,
+html[data-theme="dark"] .join-button:hover {
+  background:
+    linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  border-color: #60a5fa;
+}
+
+/* Dark mode'da form kartı içindeki divider daha yumuşak olsun */
+html[data-theme="dark"] .divider {
+  color: #94a3b8;
+}
+
+html[data-theme="dark"] .divider::before,
+html[data-theme="dark"] .divider::after {
+  background: rgba(148, 163, 184, 0.28);
+}
+
+/* Dark mode'da feature pill'ler daha uyumlu olsun */
+html[data-theme="dark"] .feature-pills span,
+html[data-theme="dark"] .home-hero .eyebrow {
+  background: rgba(15, 23, 42, 0.72);
+  border-color: rgba(96, 165, 250, 0.34);
+  color: #dbeafe;
+}
+
+/* =========================
+   Final - Strong Dark Connection Card Fix
+========================= */
+
+html[data-theme="dark"] body .connection-card {
+  background:
+    linear-gradient(180deg, rgba(15, 23, 42, 0.96), rgba(17, 24, 39, 0.96)) !important;
+  border: 1px solid rgba(148, 163, 184, 0.22) !important;
+  color: #e5e7eb !important;
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+
+html[data-theme="dark"] body .connection-card span {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] body .connection-card strong {
+  color: #86efac !important;
+}
+
+/* =========================
+   Final - Dark Mode Room Polish
+========================= */
+
+/* Dark mode'da poker kartları çok karanlık kalmasın */
+html[data-theme="dark"] .vote-card {
+  border-color: rgba(147, 197, 253, 0.42);
+  background:
+    radial-gradient(circle at 14% 12%, rgba(96, 165, 250, 0.24), transparent 28%),
+    radial-gradient(circle at 86% 88%, rgba(34, 197, 94, 0.13), transparent 30%),
+    linear-gradient(160deg, #243247 0%, #172033 56%, #0f172a 100%);
+  color: #f8fafc;
+  box-shadow:
+    0 16px 34px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="dark"] .vote-card::before {
+  background:
+    linear-gradient(
+      120deg,
+      rgba(96, 165, 250, 0.22),
+      rgba(255, 255, 255, 0.08),
+      rgba(34, 197, 94, 0.12)
+    );
+}
+
+html[data-theme="dark"] .vote-card::after {
+  background:
+    radial-gradient(circle, rgba(96, 165, 250, 0.18), transparent 70%);
+}
+
+html[data-theme="dark"] .card-center {
+  color: #f8fafc;
+  text-shadow: none;
+}
+
+html[data-theme="dark"] .card-subtitle {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"] .card-corner {
+  color: #93c5fd;
+}
+
+/* Dark mode'da seçili kart fazla beyazlamasın */
+html[data-theme="dark"] .vote-card.selected,
+html[data-theme="dark"] .vote-card.selected:hover,
+html[data-theme="dark"] .vote-card.selected:focus,
+html[data-theme="dark"] .vote-card.selected:disabled,
+html[data-theme="dark"] .vote-card.selected:disabled:hover {
+  border-color: rgba(255, 255, 255, 0.75);
+  background:
+    radial-gradient(circle at 16% 14%, rgba(255, 255, 255, 0.20), transparent 30%),
+    radial-gradient(circle at 88% 88%, rgba(147, 197, 253, 0.22), transparent 30%),
+    linear-gradient(160deg, #3b82f6 0%, #2563eb 52%, #1e3a8a 100%);
+  color: #ffffff;
+  box-shadow:
+    0 22px 42px rgba(37, 99, 235, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+html[data-theme="dark"] .vote-card.selected .card-center,
+html[data-theme="dark"] .vote-card.selected .card-corner,
+html[data-theme="dark"] .vote-card.selected .card-subtitle {
+  color: #ffffff;
+}
+
+/* Dark mode'da soru kartı mor temasını korusun ama okunaklı kalsın */
+html[data-theme="dark"] .vote-card.special-card {
+  border-color: rgba(196, 181, 253, 0.45);
+  background:
+    radial-gradient(circle at 14% 12%, rgba(139, 92, 246, 0.26), transparent 28%),
+    radial-gradient(circle at 86% 88%, rgba(168, 85, 247, 0.16), transparent 30%),
+    linear-gradient(160deg, #2e1a47 0%, #1e1b33 56%, #0f172a 100%);
+}
+
+html[data-theme="dark"] .vote-card.special-card .card-center,
+html[data-theme="dark"] .vote-card.special-card .card-corner {
+  color: #c4b5fd;
+}
+
+/* Dark mode'da seçilen kart bilgi kutusu daha okunaklı olsun */
+html[data-theme="dark"] .voting-table .selected-vote-info {
+  background: rgba(15, 23, 42, 0.92);
+  border-color: rgba(148, 163, 184, 0.28);
+  color: #e5e7eb;
+}
+
+html[data-theme="dark"] .voting-table .selected-vote-info .muted {
+  color: #cbd5e1;
+}
+
+/* Dark mode'da pasif/disabled kartlar çok silik olmasın */
+html[data-theme="dark"] .vote-card:disabled {
+  opacity: 0.72;
+}
+
+html[data-theme="dark"] .vote-card.selected:disabled {
+  opacity: 1;
+}
+
+/* =========================
+   Final - Dark Mode Hover Fixes
+========================= */
+
+/* Dark mode'da seçilmemiş karta hover yapınca beyaza dönmesin */
+html[data-theme="dark"] .vote-card:hover:not(:disabled):not(.selected) {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(96, 165, 250, 0.28), transparent 28%),
+    radial-gradient(circle at 86% 88%, rgba(34, 197, 94, 0.16), transparent 30%),
+    linear-gradient(160deg, #283852 0%, #1a263b 56%, #111827 100%) !important;
+  border-color: #60a5fa !important;
+  color: #f8fafc !important;
+}
+
+html[data-theme="dark"] .vote-card:hover:not(:disabled):not(.selected) .card-center,
+html[data-theme="dark"] .vote-card:hover:not(:disabled):not(.selected) .card-corner,
+html[data-theme="dark"] .vote-card:hover:not(:disabled):not(.selected) .card-subtitle {
+  color: #f8fafc !important;
+  text-shadow: none !important;
+}
+
+/* =========================
+   Final - Strong Connection Card Dark Fix
+========================= */
+
+html[data-theme="dark"] .connection-card {
+  background:
+    linear-gradient(180deg, #111827 0%, #0f172a 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.28) !important;
+  color: #e5e7eb !important;
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+
+html[data-theme="dark"] .connection-card span {
+  color: #cbd5e1 !important;
+}
+
+html[data-theme="dark"] .connection-card strong {
+  color: #86efac !important;
+}

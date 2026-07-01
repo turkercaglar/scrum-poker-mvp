@@ -22,6 +22,9 @@ const VOTING_CARDS = ["XXS", "XS", "S", "M", "L", "XL", "?"];
 const DEFAULT_LANGUAGE = "tr";
 const SUPPORTED_LANGUAGES = ["tr", "en"];
 
+const DEFAULT_THEME = "light";
+const SUPPORTED_THEMES = ["light", "dark"];
+
 const IS_DEVELOPMENT =
   window.location.hostname === "localhost" ||
   window.location.hostname === "127.0.0.1";
@@ -38,6 +41,23 @@ function getInitialLanguage() {
   }
 
   return DEFAULT_LANGUAGE;
+}
+
+function getInitialTheme() {
+  const savedTheme = localStorage.getItem("scrumPokerTheme");
+
+  if (SUPPORTED_THEMES.includes(savedTheme)) {
+    return savedTheme;
+  }
+
+  if (
+    window.matchMedia &&
+    window.matchMedia("(prefers-color-scheme: dark)").matches
+  ) {
+    return "dark";
+  }
+
+  return DEFAULT_THEME;
 }
 
 /*
@@ -153,6 +173,10 @@ const translations = {
     roundStatus: "Tur Durumu",
     roundOpen: "Oylama açık",
     roundRevealed: "Oylar açıldı",
+    theme: "Tema",
+    darkMode: "Koyu Mod", 
+    lightMode: "Açık Mod",
+    toggleTheme: "Tema değiştir",
   },
 
   en: {
@@ -263,6 +287,10 @@ const translations = {
     roundStatus: "Round Status",
     roundOpen: "Voting open",
     roundRevealed: "Votes revealed",
+    theme: "Theme",
+    darkMode: "Dark Mode",
+    lightMode: "Light Mode",
+    toggleTheme: "Toggle theme",
   }
 };
 
@@ -307,6 +335,49 @@ function renderLanguageSwitcher() {
   `;
 }
 
+function applyTheme() {
+  document.documentElement.dataset.theme = appState.theme;
+}
+
+function renderThemeToggle() {
+  const isDark = appState.theme === "dark";
+
+  return `
+    <button
+      id="themeToggleButton"
+      class="theme-toggle"
+      type="button"
+      aria-label="${t("toggleTheme")}"
+      title="${t("toggleTheme")}"
+    >
+      <span class="theme-toggle-icon">
+        ${isDark ? "☾" : "☀"}
+      </span>
+
+      <span>
+        ${isDark ? t("darkMode") : t("lightMode")}
+      </span>
+    </button>
+  `;
+}
+
+function bindThemeToggleEvents() {
+  const themeToggleButton = document.getElementById("themeToggleButton");
+
+  if (!themeToggleButton) {
+    return;
+  }
+
+  themeToggleButton.addEventListener("click", () => {
+    appState.theme = appState.theme === "dark" ? "light" : "dark";
+
+    localStorage.setItem("scrumPokerTheme", appState.theme);
+
+    applyTheme();
+    render();
+  });
+}
+
 /*
   Dil butonlarına click event'i bağlar.
 */
@@ -336,6 +407,7 @@ function bindLanguageSwitcherEvents() {
 const appState = {
   screen: "home",
   language: getInitialLanguage(),
+  theme: getInitialTheme(),
   connectionStatus: "connecting",
   currentUser: {
     socketId: "",
@@ -403,6 +475,25 @@ function escapeHtml(value) {
     .replaceAll("'", "&#039;");
 }
 
+function getParticipantInitials(name) {
+  const safeName = typeof name === "string" ? name.trim() : "";
+
+  if (!safeName) {
+    return "?";
+  }
+
+  const parts = safeName.split(/\s+/).filter(Boolean);
+
+  const initials = parts
+    .slice(0, 2)
+    .map((part) => Array.from(part)[0] || "")
+    .join("");
+
+  return initials.toLocaleUpperCase(
+    appState.language === "tr" ? "tr-TR" : "en-US"
+  );
+}
+
 /*
   Bağlantı state'ini kullanıcıya gösterilecek Türkçe metne dönüştürür.
 */
@@ -437,7 +528,10 @@ function renderHomeScreen() {
         <span>${t("appTitle")}</span>
       </div>
 
-      ${renderLanguageSwitcher()}
+      <div class="topbar-actions">
+        ${renderThemeToggle()}
+        ${renderLanguageSwitcher()}
+      </div>
     </div>
 
     <section class="home-layout">
@@ -531,6 +625,7 @@ function renderHomeScreen() {
   joinRoomButton.addEventListener("click", handleJoinRoom);
 
   bindLanguageSwitcherEvents();
+  bindThemeToggleEvents();
 }
 
 /*
@@ -551,7 +646,10 @@ function renderRoomScreen() {
         <span>${t("appTitle")}</span>
       </div>
 
-      ${renderLanguageSwitcher()}
+      <div class="topbar-actions">
+        ${renderThemeToggle()}
+        ${renderLanguageSwitcher()}
+      </div>
     </div>
 
     <section class="room-dashboard">
@@ -805,13 +903,35 @@ function renderRoomScreen() {
                     const isCurrentUser =
                       participant.socketId === appState.currentUser.socketId;
 
+                    const participantInitials = getParticipantInitials(participant.name);  
+
                     return `
                       <li class="${isCurrentUser ? "current-user" : ""}">
                         <div class="participant-main">
-                          <span class="participant-name">
-                            ${escapeHtml(participant.name)}
-                            ${isCurrentUser ? `<small>${t("you")}</small>` : ""}
-                          </span>
+                          <div class="participant-identity">
+                            <div class="participant-avatar">
+                              ${escapeHtml(participantInitials)}
+                            </div>
+
+                            <div class="participant-info">
+                              <span class="participant-name">
+                                ${escapeHtml(participant.name)}
+                                ${isCurrentUser ? `<small>${t("you")}</small>` : ""}
+                              </span>
+
+                              <span class="vote-status">
+                                ${
+                                  room.votesRevealed
+                                    ? participant.vote
+                                      ? `${t("vote")}: ${escapeHtml(participant.vote)}`
+                                      : t("noVote")
+                                    : participant.hasVoted
+                                      ? t("voteUsed")
+                                      : t("waitingForVote")
+                                }
+                              </span>
+                            </div>
+                          </div>
 
                           <div class="participant-role-actions">
                             ${
@@ -830,23 +950,11 @@ function renderRoomScreen() {
                                   >
                                     ${t("makeMaster")}
                                   </button>
-                                `  
+                                `
                                 : ""
                             }
                           </div>
                         </div>
-
-                        <span class="vote-status">
-                          ${
-                            room.votesRevealed
-                              ? participant.vote
-                                ? `${t("vote")}: ${escapeHtml(participant.vote)}`
-                                : t("noVote")
-                              : participant.hasVoted
-                                ? t("voteUsed")
-                                : t("waitingForVote")
-                          }
-                        </span>
                       </li>
                     `;
                   })
@@ -923,6 +1031,7 @@ document.querySelectorAll(".transfer-master-button").forEach((button) => {
 });
 
 bindLanguageSwitcherEvents();
+bindThemeToggleEvents();
 
 }
 
@@ -1010,6 +1119,8 @@ function renderConnectionCard() {
   Uygulamanın hangi ekranda olduğunu appState.screen belirler.
 */
 function render() {
+  applyTheme();
+
   if (appState.screen === "room" && appState.room) {
     renderRoomScreen();
     return;
