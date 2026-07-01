@@ -92,18 +92,12 @@ function normalizeRoomCode(roomCode) {
   tarayıcı konsolundan kolayca aşılabilir.
 */
 function validateName(name) {
-  if (typeof name !== "string") {
-    return "İsim geçerli olmalıdır.";
+  if (typeof name !== "string" || !name.trim()) {
+    return "NAME_REQUIRED";
   }
 
-  const trimmedName = name.trim();
-
-  if (!trimmedName) {
-    return "İsim boş olamaz.";
-  }
-
-  if (trimmedName.length > 24) {
-    return "İsim en fazla 24 karakter olabilir.";
+  if (name.trim().length > 24) {
+    return "NAME_TOO_LONG";
   }
 
   return null;
@@ -117,20 +111,18 @@ function validateName(name) {
   "Oda bulunamadı" mesajı daha anlamlıdır.
 */
 function validateRoomCode(roomCode) {
+  if (typeof roomCode !== "string" || !roomCode.trim()) {
+    return "ROOM_CODE_REQUIRED";
+  }
+
   const normalizedRoomCode = normalizeRoomCode(roomCode);
 
-  if (!normalizedRoomCode) {
-    return "Oda kodu boş olamaz.";
-  }
-
   if (normalizedRoomCode.length !== ROOM_CODE_LENGTH) {
-    return "Oda kodu 6 karakter olmalıdır.";
+    return "ROOM_CODE_LENGTH";
   }
 
-  const isAlphaNumeric = /^[A-Z0-9]+$/.test(normalizedRoomCode);
-
-  if (!isAlphaNumeric) {
-    return "Oda kodu geçersiz karakter içeriyor.";
+  if (!/^[A-Z0-9]+$/.test(normalizedRoomCode)) {
+    return "ROOM_CODE_INVALID";
   }
 
   return null;
@@ -141,12 +133,8 @@ function validateRoomCode(roomCode) {
   Bu kontrol server tarafında yapılır çünkü client manipüle edilebilir.
 */
 function validateVote(vote) {
-  if (typeof vote !== "string") {
-    return "Oy değeri geçerli olmalıdır.";
-  }
-
   if (!VALID_VOTES.includes(vote)) {
-    return "Geçersiz oy değeri.";
+    return "INVALID_VOTE";
   }
 
   return null;
@@ -162,11 +150,11 @@ function validateVote(vote) {
 */
 function validateTopic(topic) {
   if (typeof topic !== "string") {
-    return "Tahmin başlığı geçerli olmalıdır.";
+    return "TOPIC_INVALID";
   }
 
   if (topic.trim().length > MAX_TOPIC_LENGTH) {
-    return `Tahmin başlığı en fazla ${MAX_TOPIC_LENGTH} karakter olabilir.`;
+    return "TOPIC_TOO_LONG";
   }
 
   return null;
@@ -248,6 +236,16 @@ function emitRoomState(roomCode) {
   }
 
   io.to(roomCode).emit("room_state", getPublicRoomState(room));
+}
+
+/*
+  Server artık kullanıcıya doğrudan Türkçe/İngilizce mesaj göndermek yerine
+  error code gönderir. Frontend bu code'u aktif dile göre çevirir.
+*/
+function emitSocketError(socket, code) {
+  socket.emit("error_message", {
+    code
+  });
 }
 
 /*
@@ -358,9 +356,8 @@ io.on("connection", (socket) => {
     const nameError = validateName(name);
 
     if (nameError) {
-      socket.emit("error_message", {
-        message: nameError
-      });
+      emitSocketError(socket, nameError);
+      ;
       return;
     }
 
@@ -422,18 +419,14 @@ io.on("connection", (socket) => {
     const nameError = validateName(name);
 
     if (nameError) {
-      socket.emit("error_message", {
-        message: nameError
-      });
+      emitSocketError(socket, nameError);
       return;
     }
 
     const roomCodeError = validateRoomCode(roomCode);
 
     if (roomCodeError) {
-      socket.emit("error_message", {
-        message: roomCodeError
-      });
+      emitSocketError(socket, roomCodeError);
       return;
     }
 
@@ -441,9 +434,7 @@ io.on("connection", (socket) => {
     const room = rooms.get(normalizedRoomCode);
 
     if (!room) {
-      socket.emit("error_message", {
-        message: "Oda bulunamadı."
-      });
+      emitSocketError(socket, "ROOM_NOT_FOUND");
       return;
     }
 
@@ -498,34 +489,26 @@ socket.on("cast_vote", (payload) => {
   const roomCodeError = validateRoomCode(roomCode);
 
   if (roomCodeError) {
-    socket.emit("error_message", {
-      message: roomCodeError
-    });
+    emitSocketError(socket, roomCodeError);
     return;
   }
 
   const voteError = validateVote(vote);
 
   if (voteError) {
-    socket.emit("error_message", {
-      message: voteError
-    });
+    emitSocketError(socket, voteError);
     return;
   }
 
   const room = rooms.get(roomCode);
 
   if (!room) {
-    socket.emit("error_message", {
-      message: "Oda bulunamadı."
-    });
+    emitSocketError(socket, "ROOM_NOT_FOUND");
     return;
   }
 
   if (room.votesRevealed) {
-    socket.emit("error_message", {
-      message: "Oylar açıldıktan sonra oy değiştirilemez."
-    });
+    emitSocketError(socket, "VOTES_ALREADY_REVEALED");
     return;
   }
 
@@ -534,9 +517,7 @@ socket.on("cast_vote", (payload) => {
   );
 
   if (!participant) {
-    socket.emit("error_message", {
-      message: "Bu odada katılımcı olarak bulunmuyorsun."
-    });
+    emitSocketError(socket, "PARTICIPANT_NOT_FOUND");
     return;
   }
 
@@ -561,26 +542,20 @@ socket.on("reveal_votes", (payload) => {
   const roomCodeError = validateRoomCode(roomCode);
 
   if (roomCodeError) {
-    socket.emit("error_message", {
-      message: roomCodeError
-    });
+    emitSocketError(socket, roomCodeError);
     return;
   }
 
   const room = rooms.get(roomCode);
 
   if (!room) {
-    socket.emit("error_message", {
-      message: "Oda bulunamadı."
-    });
+    emitSocketError(socket, "ROOM_NOT_FOUND");
     return;
   }
 
   if (!isRoomMaster(socket, room)) {
-    socket.emit("error_message", {
-      message: "Oyları sadece Scrum Master açabilir."
-    });
-    return;
+    emitSocketError(socket, "ONLY_MASTER_CAN_REVEAL");
+    return; 
   }
 
   room.votesRevealed = true;
@@ -607,27 +582,21 @@ socket.on("reset_votes", (payload) => {
   const roomCodeError = validateRoomCode(roomCode);
 
   if (roomCodeError) {
-    socket.emit("error_message", {
-      message: roomCodeError
-    });
+    emitSocketError(socket, roomCodeError);
     return;
   }
 
   const room = rooms.get(roomCode);
 
   if (!room) {
-    socket.emit("error_message", {
-      message: "Oda bulunamadı."
-    });
+    emitSocketError(socket, "ROOM_NOT_FOUND");
     return;
   }
 
   if (!isRoomMaster(socket, room)) {
-    socket.emit("error_message", {
-      message: "Oyları sadece Scrum Master sıfırlayabilir."
-    });
+    emitSocketError(socket, "ONLY_MASTER_CAN_RESET");
     return;
-  }
+}
 
   room.participants = room.participants.map((participant) => ({
     ...participant,
@@ -656,34 +625,27 @@ socket.on("update_topic", (payload) => {
   const roomCodeError = validateRoomCode(roomCode);
 
   if (roomCodeError) {
-    socket.emit("error_message", {
-      message: roomCodeError
-    });
+    emitSocketError(socket, roomCodeError);
     return;
   }
 
   const topicError = validateTopic(topic);
 
   if (topicError) {
-    socket.emit("error_message", {
-      message: topicError
-    });
+    emitSocketError(socket, topicError);
     return;
   }
+
 
   const room = rooms.get(roomCode);
 
   if (!room) {
-    socket.emit("error_message", {
-      message: "Oda bulunamadı."
-    });
+    emitSocketError(socket, "ROOM_NOT_FOUND");
     return;
   }
 
   if (!isRoomMaster(socket, room)) {
-    socket.emit("error_message", {
-      message: "Tahmin başlığını sadece Scrum Master değiştirebilir."
-    });
+    emitSocketError(socket, "ONLY_MASTER_CAN_UPDATE_TOPIC");
     return;
   }
 
@@ -711,39 +673,30 @@ socket.on("transfer_master", (payload) => {
   const roomCodeError = validateRoomCode(roomCode);
 
   if (roomCodeError) {
-    socket.emit("error_message", {
-      message: roomCodeError
-    });
+    emitSocketError(socket, roomCodeError);
     return;
   }
 
   if (typeof targetSocketId !== "string" || !targetSocketId.trim()) {
-    socket.emit("error_message", {
-      message: "Yeni Scrum Master seçimi geçerli değil."
-    });
+    emitSocketError(socket, "INVALID_MASTER_TARGET");
     return;
   }
+
 
   const room = rooms.get(roomCode);
 
   if (!room) {
-    socket.emit("error_message", {
-      message: "Oda bulunamadı."
-    });
+    emitSocketError(socket, "ROOM_NOT_FOUND");
     return;
   }
 
   if (!isRoomMaster(socket, room)) {
-    socket.emit("error_message", {
-      message: "Scrum Master rolünü sadece mevcut Scrum Master devredebilir."
-    });
+    emitSocketError(socket, "ONLY_MASTER_CAN_TRANSFER");
     return;
   }
 
   if (targetSocketId === socket.id) {
-    socket.emit("error_message", {
-      message: "Zaten Scrum Master sensin."
-    });
+    emitSocketError(socket, "ALREADY_MASTER");
     return;
   }
 
@@ -752,9 +705,7 @@ socket.on("transfer_master", (payload) => {
   );
 
   if (!targetParticipant) {
-    socket.emit("error_message", {
-      message: "Seçilen kullanıcı odada bulunamadı."
-    });
+    emitSocketError(socket, "TARGET_USER_NOT_FOUND");
     return;
   }
 
@@ -777,16 +728,12 @@ socket.on("leave_room", (payload) => {
   const requestedRoomCode = normalizeRoomCode(payload?.roomCode || socket.data.roomCode);
 
   if (!socket.data.roomCode) {
-    socket.emit("error_message", {
-      message: "Zaten aktif bir odada değilsin."
-    });
+    emitSocketError(socket, "ALREADY_NOT_IN_ROOM");
     return;
   }
 
   if (requestedRoomCode !== socket.data.roomCode) {
-    socket.emit("error_message", {
-      message: "Bu odadan ayrılma yetkin yok."
-    });
+    emitSocketError(socket, "NOT_ALLOWED_TO_LEAVE_ROOM");
     return;
   }
 

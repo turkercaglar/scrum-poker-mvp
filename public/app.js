@@ -19,6 +19,286 @@ const appElement = document.getElementById("app");
 */
 const VOTING_CARDS = ["XXS", "XS", "S", "M", "L", "XL", "?"];
 
+const DEFAULT_LANGUAGE = "tr";
+const SUPPORTED_LANGUAGES = ["tr", "en"];
+
+const IS_DEVELOPMENT =
+  window.location.hostname === "localhost" ||
+  window.location.hostname === "127.0.0.1";
+
+/*
+  Kullanıcının seçtiği dili localStorage'dan okur.
+  Desteklenmeyen bir değer varsa Türkçe'ye döner.
+*/
+function getInitialLanguage() {
+  const savedLanguage = localStorage.getItem("scrumPokerLanguage");
+
+  if (SUPPORTED_LANGUAGES.includes(savedLanguage)) {
+    return savedLanguage;
+  }
+
+  return DEFAULT_LANGUAGE;
+}
+
+/*
+  Uygulamadaki sabit metinleri burada tutuyoruz.
+  Böylece HTML içinde doğrudan Türkçe/İngilizce yazmak yerine t("key") kullanacağız.
+*/
+const translations = {
+  tr: {
+    appTitle: "Scrum Poker",
+    appSubtitle: "Takımınızla gerçek zamanlı tahmin oturumu oluşturun.",
+    language: "Dil",
+
+    yourName: "Adınız",
+    namePlaceholder: "Örn: Türker",
+    createRoom: "Oda Oluştur",
+    orJoinExistingRoom: "veya mevcut bir odaya katıl",
+    roomCode: "Oda Kodu",
+    roomCodePlaceholder: "Örn: ABC123",
+    joinRoom: "Odaya Katıl",
+
+    scrumMaster: "Scrum Master",
+    participant: "Katılımcı",
+    participants: "Katılımcılar",
+    participantCount: "Katılımcı Sayısı",
+    you: "Sen",
+    vote: "Oy",
+    noVote: "Oy yok",
+
+    inviteLink: "Davet Linki",
+    copy: "Kopyala",
+
+    estimatedWork: "Tahmin Edilen İş",
+    currentTopic: "Mevcut başlık:",
+    noTopicYet: "Henüz tahmin başlığı girilmedi.",
+    topicPlaceholder: "Örn: Login ekranı tasarımı",
+    update: "Güncelle",
+
+    votingCards: "Oylama Kartları",
+    selectedCard: "Seçtiğin kart:",
+    noCardSelected: "Henüz kart seçmedin.",
+    voteHiddenInfo: "Bu değer diğer kullanıcılara oylar açılana kadar gösterilmez.",
+    voteRevealedInfo: "Oylar açıldı. Bu değer artık diğer kullanıcılara görünüyor.",
+    waitingForVote: "Oy bekleniyor",
+    voteUsed: "Oy verdi",
+    voteRevealed: "Oy açıldı",
+    voteProgress: "Oy Durumu",
+    voteSummary: "Oy Dağılımı",
+
+    revealVotes: "Oyları Aç",
+    resetVotes: "Oyları Sıfırla",
+    voteSummary: "Oy Dağılımı",
+    noVotesYet: "Henüz oy yok.",
+
+    makeMaster: "Master Yap",
+    leaveRoom: "Odadan Ayrıl",
+
+    roomStoredInMemory:
+      "Bu oda şu anda server belleğinde tutuluyor. Sayfayı yenilersen MVP kapsamında durumu korumayız.",
+
+    masterRoomDescription:
+      "Scrum Master olarak odayı yönetiyorsun. Takımı katılıma, tahmin turunu belirleyebilirsin.",
+    participantRoomDescription:
+      "Takıma katıldın. Tahmin turunu bekleyebilir ve kart seçebilirsin.",
+
+    connectionStatus: "Bağlantı Durumu",
+    connected: "Bağlandı",
+    connecting: "Bağlanıyor",
+    disconnected: "Bağlantı koptu",
+    reconnecting: "Yeniden bağlanıyor",
+
+    confirmLeaveRoom: "Odadan ayrılmak istediğine emin misin?",
+    confirmTransferMaster: "yeni Scrum Master olsun mu?",
+
+    errorActiveRoomNotFound: "Aktif oda bulunamadı.",
+    errorOnlyMasterCanDoThis: "Bu işlemi sadece Scrum Master yapabilir.",
+    errorSelectedUserNotFound: "Seçilen kullanıcı bulunamadı.",
+
+    leftRoomSuccess: "Odadan ayrıldın.",
+    inviteLinkCopied: "Davet linki kopyalandı.",
+
+    GENERIC_ERROR: "Bir hata oluştu.",
+    NAME_REQUIRED: "Ad alanı boş olamaz.",
+    NAME_TOO_LONG: "Ad en fazla 24 karakter olabilir.",
+    ROOM_CODE_REQUIRED: "Oda kodu boş olamaz.",
+    ROOM_CODE_LENGTH: "Oda kodu 6 karakter olmalıdır.",
+    ROOM_CODE_INVALID: "Oda kodu sadece harf ve rakamlardan oluşmalıdır.",
+    ROOM_NOT_FOUND: "Oda bulunamadı.",
+    INVALID_VOTE: "Geçersiz oy seçimi.",
+    VOTES_ALREADY_REVEALED: "Oylar açıldıktan sonra oy değiştirilemez.",
+    PARTICIPANT_NOT_FOUND: "Katılımcı bulunamadı.",
+    ONLY_MASTER_CAN_REVEAL: "Oyları sadece Scrum Master açabilir.",
+    ONLY_MASTER_CAN_RESET: "Oyları sadece Scrum Master sıfırlayabilir.",
+    ONLY_MASTER_CAN_UPDATE_TOPIC: "Tahmin başlığını sadece Scrum Master güncelleyebilir.",
+    TOPIC_INVALID: "Tahmin başlığı geçerli değil.",
+    TOPIC_TOO_LONG: "Tahmin başlığı en fazla 80 karakter olabilir.",
+    ALREADY_NOT_IN_ROOM: "Zaten aktif bir odada değilsin.",
+    NOT_ALLOWED_TO_LEAVE_ROOM: "Bu odadan ayrılma yetkin yok.",
+    INVALID_MASTER_TARGET: "Yeni Scrum Master seçimi geçerli değil.",
+    ONLY_MASTER_CAN_TRANSFER: "Scrum Master rolünü sadece mevcut Scrum Master devredebilir.",
+    ALREADY_MASTER: "Zaten Scrum Master sensin.",
+    TARGET_USER_NOT_FOUND: "Seçilen kullanıcı odada bulunamadı."
+  },
+
+  en: {
+    appTitle: "Scrum Poker",
+    appSubtitle: "Create a real-time estimation session with your team.",
+    language: "Language",
+
+    yourName: "Your Name",
+    namePlaceholder: "e.g. Alex",
+    createRoom: "Create Room",
+    orJoinExistingRoom: "or join an existing room",
+    roomCode: "Room Code",
+    roomCodePlaceholder: "e.g. ABC123",
+    joinRoom: "Join Room",
+
+    scrumMaster: "Scrum Master",
+    participant: "Participant",
+    participants: "Participants",
+    participantCount: "Participant Count",
+    you: "You",
+    vote: "Vote",
+    noVote: "No vote",
+
+    inviteLink: "Invite Link",
+    copy: "Copy",
+
+    estimatedWork: "Estimated Work",
+    currentTopic: "Current topic:",
+    noTopicYet: "No estimation topic has been set yet.",
+    topicPlaceholder: "e.g. Login screen design",
+    update: "Update",
+
+    votingCards: "Voting Cards",
+    selectedCard: "Selected card:",
+    noCardSelected: "You have not selected a card yet.",
+    voteHiddenInfo: "This value is hidden from other users until votes are revealed.",
+    voteRevealedInfo: "Votes are revealed. This value is now visible to other users.",
+    waitingForVote: "Waiting for vote",
+    voteUsed: "Voted",
+    voteRevealed: "Vote revealed",
+    voteProgress: "Vote Progress",
+    voteSummary: "Vote Summary",
+
+    revealVotes: "Reveal Votes",
+    resetVotes: "Reset Votes",
+    voteSummary: "Vote Summary",
+    noVotesYet: "No votes yet.",
+
+    makeMaster: "Make Master",
+    leaveRoom: "Leave Room",
+
+    roomStoredInMemory:
+      "This room is currently stored in server memory. If you refresh the page, the MVP does not preserve the state.",
+
+    masterRoomDescription:
+      "You are managing this room as the Scrum Master. You can guide the team and set the estimation topic.",
+    participantRoomDescription:
+      "You joined the team. You can wait for the estimation round and select a card.",
+
+    connectionStatus: "Connection Status",
+    connected: "Connected",
+    connecting: "Connecting",
+    disconnected: "Disconnected",
+    reconnecting: "Reconnecting",
+
+    confirmLeaveRoom: "Are you sure you want to leave the room?",
+    confirmTransferMaster: "become the new Scrum Master?",
+
+    errorActiveRoomNotFound: "Active room was not found.",
+    errorOnlyMasterCanDoThis: "Only the Scrum Master can do this.",
+    errorSelectedUserNotFound: "Selected user was not found.",
+
+    leftRoomSuccess: "You left the room.",
+    inviteLinkCopied: "Invite link copied.",
+
+    GENERIC_ERROR: "Something went wrong.",
+    NAME_REQUIRED: "Name cannot be empty.",
+    NAME_TOO_LONG: "Name can be at most 24 characters.",
+    ROOM_CODE_REQUIRED: "Room code cannot be empty.",
+    ROOM_CODE_LENGTH: "Room code must be 6 characters.",
+    ROOM_CODE_INVALID: "Room code can only contain letters and numbers.",
+    ROOM_NOT_FOUND: "Room not found.",
+    INVALID_VOTE: "Invalid vote selection.",
+    VOTES_ALREADY_REVEALED: "Votes cannot be changed after they are revealed.",
+    PARTICIPANT_NOT_FOUND: "Participant not found.",
+    ONLY_MASTER_CAN_REVEAL: "Only the Scrum Master can reveal votes.",
+    ONLY_MASTER_CAN_RESET: "Only the Scrum Master can reset votes.",
+    ONLY_MASTER_CAN_UPDATE_TOPIC: "Only the Scrum Master can update the estimation topic.",
+    TOPIC_INVALID: "Estimation topic is invalid.",
+    TOPIC_TOO_LONG: "Estimation topic can be at most 80 characters.",
+    ALREADY_NOT_IN_ROOM: "You are not in an active room.",
+    NOT_ALLOWED_TO_LEAVE_ROOM: "You are not allowed to leave this room.",
+    INVALID_MASTER_TARGET: "New Scrum Master selection is invalid.",
+    ONLY_MASTER_CAN_TRANSFER: "Only the current Scrum Master can transfer the Scrum Master role.",
+    ALREADY_MASTER: "You are already the Scrum Master.",
+    TARGET_USER_NOT_FOUND: "Selected user was not found in the room."
+  }
+};
+
+/*
+  Verilen key'e göre aktif dildeki metni döndürür.
+  Çeviri eksikse önce Türkçe'ye, o da yoksa key'in kendisine döner.
+*/
+function t(key) {
+  const selectedLanguage = translations[appState.language] || translations.tr;
+  const translatedText = selectedLanguage[key];
+
+  if (!translatedText) {
+    console.warn(`Eksik çeviri anahtarı: ${key}`);
+    return translations.tr[key] || key;
+  }
+
+  return translatedText;
+}
+
+/*
+  Dil değiştirme butonlarını üretir.
+*/
+function renderLanguageSwitcher() {
+  return `
+    <div class="language-switcher" aria-label="${t("language")}">
+      <button
+        type="button"
+        class="language-button ${appState.language === "tr" ? "active" : ""}"
+        data-language="tr"
+      >
+        TR
+      </button>
+
+      <button
+        type="button"
+        class="language-button ${appState.language === "en" ? "active" : ""}"
+        data-language="en"
+      >
+        EN
+      </button>
+    </div>
+  `;
+}
+
+/*
+  Dil butonlarına click event'i bağlar.
+*/
+function bindLanguageSwitcherEvents() {
+  document.querySelectorAll(".language-button").forEach((button) => {
+    button.addEventListener("click", () => {
+      const selectedLanguage = button.dataset.language;
+
+      if (!SUPPORTED_LANGUAGES.includes(selectedLanguage)) {
+        return;
+      }
+
+      appState.language = selectedLanguage;
+      localStorage.setItem("scrumPokerLanguage", selectedLanguage);
+
+      render();
+    });
+  });
+}
+
 /*
   Merkezi frontend state.
 
@@ -27,6 +307,7 @@ const VOTING_CARDS = ["XXS", "XS", "S", "M", "L", "XL", "?"];
 */
 const appState = {
   screen: "home",
+  language: getInitialLanguage(),
   connectionStatus: "connecting",
   currentUser: {
     socketId: "",
@@ -98,23 +379,22 @@ function escapeHtml(value) {
   Bağlantı state'ini kullanıcıya gösterilecek Türkçe metne dönüştürür.
 */
 function getConnectionStatusText() {
-  if (appState.connectionStatus === "connected") {
-    return "Bağlandı";
-  }
+  switch (appState.connectionStatus) {
+    case "connected":
+      return t("connected");
 
-  if (appState.connectionStatus === "disconnected") {
-    return "Bağlantı koptu";
-  }
+    case "connecting":
+      return t("connecting");
 
-  if (appState.connectionStatus === "reconnecting") {
-    return "Yeniden bağlanıyor...";
-  }
+    case "reconnecting":
+      return t("reconnecting");
 
-  if (appState.connectionStatus === "error") {
-    return "Bağlantı hatası";
-  }
+    case "disconnected":
+      return t("disconnected");
 
-  return "Bağlanıyor...";
+    default:
+      return appState.connectionStatus;
+  }
 }
 
 /*
@@ -123,14 +403,14 @@ function getConnectionStatusText() {
 */
 function renderHomeScreen() {
   appElement.innerHTML = `
+    ${renderLanguageSwitcher()}
+
     <section class="hero">
-      <h1>Scrum Poker</h1>
-      <p>Gerçek zamanlı sprint tahminleme uygulaması</p>
+      <h1>${t("appTitle")}</h1>
+      <p>${t("appSubtitle")}</p>
     </section>
 
     <section class="card">
-      <h2>Başla</h2>
-
       ${
         appState.errorMessage
           ? `<div class="error-message">${escapeHtml(appState.errorMessage)}</div>`
@@ -144,49 +424,52 @@ function renderHomeScreen() {
       }
 
       <div class="form-group">
-        <label for="nameInput">Adınız</label>
+        <label for="nameInput">${t("yourName")}</label>
+
         <input
           id="nameInput"
           type="text"
           maxlength="24"
-          placeholder="Örn: Türker"
-          value="${escapeHtml(appState.currentUser.name)}"
+          placeholder="${t("namePlaceholder")}"
+          value="${escapeHtml(appState.currentUser.name || "")}"
         />
       </div>
 
-      <div class="actions">
-        <button id="createRoomButton">Oda Oluştur</button>
-      </div>
+      <button id="createRoomButton" type="button">
+        ${t("createRoom")}
+      </button>
 
       <div class="divider">
-        <span>veya</span>
+        ${t("orJoinExistingRoom")}
       </div>
 
       <div class="form-group">
-        <label for="roomCodeInput">Oda Kodu</label>
+        <label for="roomCodeInput">${t("roomCode")}</label>
+
         <input
           id="roomCodeInput"
           type="text"
           maxlength="6"
-          placeholder="Örn: X7B9K2"
+          placeholder="${t("roomCodePlaceholder")}"
           value="${escapeHtml(appState.joinRoomCode)}"
         />
       </div>
 
-      <div class="actions">
-        <button id="joinRoomButton" class="secondary">Odaya Katıl</button>
-      </div>
+      <button id="joinRoomButton" class="secondary-button" type="button">
+        ${t("joinRoom")}
+      </button>
     </section>
 
-    ${renderConnectionCard()}
+    ${IS_DEVELOPMENT ? renderConnectionCard() : ""}
   `;
 
-  /*
-    innerHTML ile ekran yeniden çizildiği için event listener'ları
-    her render sonrası tekrar bağlamamız gerekir.
-  */
-  document.getElementById("createRoomButton").addEventListener("click", handleCreateRoom);
-  document.getElementById("joinRoomButton").addEventListener("click", handleJoinRoom);
+  const createRoomButton = document.getElementById("createRoomButton");
+  const joinRoomButton = document.getElementById("joinRoomButton");
+
+  createRoomButton.addEventListener("click", handleCreateRoom);
+  joinRoomButton.addEventListener("click", handleJoinRoom);
+
+  bindLanguageSwitcherEvents();
 }
 
 /*
@@ -198,13 +481,15 @@ function renderRoomScreen() {
   const participantCount = room.participants.length;
 
   appElement.innerHTML = `
+    ${renderLanguageSwitcher()}
+
     <section class="hero">
-      <h1>Scrum Poker</h1>
+      <h1>${t("appTitle")}</h1>
       <p>
         ${
           appState.currentUser.isMaster
-            ? "Scrum Master olarak odayı yönetiyorsun."
-            : "Odaya katıldın. Tahmin turunu bekleyebilirsin."
+            ? t("masterRoomDescription")
+            : t("participantRoomDescription")
         }
       </p>
     </section>
@@ -224,12 +509,12 @@ function renderRoomScreen() {
 
       <div class="room-header">
         <div>
-          <span class="muted">Oda Kodu</span>
+          <span class="muted">${t("roomCode")}</span>
           <h2>${escapeHtml(room.code)}</h2>
         </div>
 
         <span class="role-badge">
-          ${appState.currentUser.isMaster ? "Scrum Master" : "Katılımcı"}
+          ${appState.currentUser.isMaster ? t("scrumMaster") : t("participant")}
         </span>
       </div>
 
@@ -237,7 +522,7 @@ function renderRoomScreen() {
         appState.currentUser.isMaster
           ? `
             <div class="invite-box">
-              <label for="inviteLinkInput">Davet Linki</label>
+              <label for="inviteLinkInput">${t("inviteLink")}</label>
 
               <div class="invite-row">
                 <input
@@ -248,7 +533,7 @@ function renderRoomScreen() {
                 />
 
                 <button id="copyInviteLinkButton" type="button">
-                  Kopyala
+                  ${t("copy")}
                 </button>
               </div>
             </div>
@@ -258,23 +543,23 @@ function renderRoomScreen() {
 
       <div class="room-meta">
         <div>
-          <span class="muted">Katılımcı Sayısı</span>
+          <span class="muted">${t("participantCount")}</span>
           <strong>${participantCount}</strong>
         </div>
 
         <div>
-          <span class="muted">Oy Durumu</span>
+          <span class="muted">${t("voteProgress")}</span>
           <strong>${room.voteProgress.votedCount} / ${room.voteProgress.totalCount}</strong>
         </div>
       </div>
 
       <div class="info-box">
-        Bu oda şu anda server belleğinde tutuluyor. Sayfayı yenilersen MVP kapsamında oturum korunmaz.
+        ${t("roomStoredInMemory")}
       </div>
 
       <div class="topic-box">
         <div class="section-title topic-title">
-          <h3>Tahmin Edilen İş</h3>
+          <h3>${t("estimatedWork")}</h3>
         </div>
 
         ${
@@ -284,10 +569,10 @@ function renderRoomScreen() {
                 ${
                   room.topic
                     ? `
-                      <span class="muted">Mevcut başlık:</span>
+                      <span class="muted">${t("currentTopic")}</span>
                       <strong>${escapeHtml(room.topic)}</strong>
                     `
-                    : `<span class="muted">Henüz tahmin başlığı girilmedi.</span>`
+                    : `<span class="muted">${t("noTopicYet")}</span>`
                 }
               </div>
 
@@ -296,12 +581,12 @@ function renderRoomScreen() {
                   id="topicInput"
                   type="text"
                   maxlength="80"
-                  placeholder="Örn: Login ekranı tasarımı"
+                  placeholder="${t("topicPlaceholder")}"
                   value="${escapeHtml(room.topic || "")}"
                 />
 
                 <button id="updateTopicButton" type="button">
-                  Güncelle
+                  ${t("update")}
                 </button>
               </div>
             `
@@ -316,11 +601,11 @@ function renderRoomScreen() {
             `
         }
       </div>
-      
+
       </div>
 
       <div class="section-title">
-        <h3>Oylama Kartları</h3>
+        <h3>${t("votingCards")}</h3>
       </div>
 
       <div class="voting-cards">
@@ -344,20 +629,20 @@ function renderRoomScreen() {
         appState.selectedVote
           ? `
             <div class="selected-vote-info">
-              Seçtiğin kart: <strong>${escapeHtml(appState.selectedVote)}</strong>
+              ${t("selectedCard")} <strong>${escapeHtml(appState.selectedVote)}</strong>
               <br />
               <span class="muted">
                 ${
                   room.votesRevealed
-                    ? "Oylar açıldı. Bu değer artık diğer kullanıcılara görünüyor."
-                    : "Bu değer diğer kullanıcılara oylar açılana kadar gösterilmez."
+                    ? `${t("voteRevealedInfo")}`
+                  : `${t("voteHiddenInfo")}`
                 }
               </span>
             </div>
           `
           : `
             <div class="selected-vote-info muted">
-              Henüz kart seçmedin.
+              ${t("noCardSelected")}
             </div>
           `
       }
@@ -371,7 +656,7 @@ function renderRoomScreen() {
                 type="button"
                 ${room.votesRevealed ? "disabled" : ""}
               >
-                Oyları Aç
+                ${t("revealVotes")}
               </button>
 
               <button
@@ -379,7 +664,7 @@ function renderRoomScreen() {
                 class="reset-button"
                 type="button"
               >
-                Sıfırla
+                ${t("resetVotes")}
               </button>
             </div>
           `
@@ -389,7 +674,7 @@ function renderRoomScreen() {
       ${renderVoteSummary()}
 
       <div class="section-title">
-        <h3>Katılımcılar</h3>
+        <h3>${t("participants")}</h3>
       </div>
 
       <ul class="participant-list">
@@ -402,14 +687,14 @@ function renderRoomScreen() {
                 <div class="participant-main">
                   <span class="participant-name">
                     ${escapeHtml(participant.name)}
-                    ${isCurrentUser ? `<small>Sen</small>` : ""}
+                    ${isCurrentUser ? `<small>${t("you")}</small>` : ""}
                   </span>
 
                   <div class="participant-role-actions">
                     ${
                       participant.isMaster
-                      ? `<strong class="master-label">Scrum Master</strong>`
-                      : `<span class="participant-label">Katılımcı</span>`
+                        ? `<strong class="master-label">${t("scrumMaster")}</strong>`
+                        : `<span class="participant-label">${t("participant")}</span>`
                     }
 
                     ${
@@ -420,7 +705,7 @@ function renderRoomScreen() {
                             type="button"
                             data-target-socket-id="${escapeHtml(participant.socketId)}"
                           >
-                            Master Yap
+                            ${t("makeMaster")}
                           </button>
                         `
                         : ""
@@ -431,10 +716,12 @@ function renderRoomScreen() {
                 <span class="vote-status">
                   ${
                     room.votesRevealed
-                      ? participant.vote || "Oy vermedi"
+                      ? participant.vote
+                        ? `${t("vote")}: ${escapeHtml(participant.vote)}`
+                        : t("noVote")
                       : participant.hasVoted
-                        ? "Oy verdi"
-                        : "Oy bekleniyor"
+                        ? t("voteUsed")
+                        : t("waitingForVote")
                   }
                 </span>
               </li>
@@ -444,12 +731,12 @@ function renderRoomScreen() {
       </ul>
       <div class="room-actions">
         <button id="leaveRoomButton" class="leave-button" type="button">
-          Odadan Ayrıl
+          ${t("leaveRoom")}
         </button>
       </div>
     </section>
 
-    ${renderConnectionCard()}
+    ${IS_DEVELOPMENT ? renderConnectionCard() : ""}
   `;
 
   /*
@@ -507,6 +794,8 @@ document.querySelectorAll(".transfer-master-button").forEach((button) => {
   });
 });
 
+bindLanguageSwitcherEvents();
+
 }
 
 
@@ -525,7 +814,7 @@ function renderVoteSummary() {
 
   return `
     <div class="section-title">
-      <h3>Oy Dağılımı</h3>
+      <h3>${t("voteSummary")}</h3>
     </div>
 
     <div class="vote-summary">
@@ -566,7 +855,7 @@ function renderConnectionCard() {
 
   return `
     <section class="status-card">
-      <span>Bağlantı Durumu:</span>
+      <span>${t("connectionStatus")}:</span>
       <strong class="${statusClass}">
         ${getConnectionStatusText()}
       </strong>
@@ -694,7 +983,7 @@ function handleSelectVote(vote) {
 */
 function handleRevealVotes() {
   if (!appState.room) {
-    appState.errorMessage = "Aktif oda bulunamadı.";
+    appState.errorMessage = t("errorActiveRoomNotFound");
     render();
     return;
   }
@@ -712,7 +1001,7 @@ function handleRevealVotes() {
 */
 function handleResetVotes() {
   if (!appState.room) {
-    appState.errorMessage = "Aktif oda bulunamadı.";
+    appState.errorMessage = t("errorActiveRoomNotFound");
     render();
     return;
   }
@@ -730,7 +1019,7 @@ function handleResetVotes() {
 */
 function handleUpdateTopic() {
   if (!appState.room) {
-    appState.errorMessage = "Aktif oda bulunamadı.";
+    appState.errorMessage = t("errorActiveRoomNotFound");
     render();
     return;
   }
@@ -757,7 +1046,7 @@ function handleUpdateTopic() {
 */
 async function handleCopyInviteLink() {
   if (!appState.room) {
-    appState.errorMessage = "Aktif oda bulunamadı.";
+    appState.errorMessage = t("errorActiveRoomNotFound");
     render();
     return;
   }
@@ -767,7 +1056,7 @@ async function handleCopyInviteLink() {
   try {
     await navigator.clipboard.writeText(inviteLink);
     appState.errorMessage = "";
-    setSuccessMessage("Davet linki kopyalandı.");
+    setSuccessMessage(t("inviteLinkCopied"));
   } catch (error) {
     /*
       Bazı tarayıcılarda veya güvenli olmayan ortamlarda clipboard API çalışmayabilir.
@@ -781,7 +1070,7 @@ async function handleCopyInviteLink() {
     document.body.removeChild(temporaryInput);
 
     appState.errorMessage = "";
-    setSuccessMessage("Davet linki kopyalandı.");
+    setSuccessMessage(t("inviteLinkCopied"));
   }
 }
 
@@ -791,12 +1080,12 @@ async function handleCopyInviteLink() {
 */
 function handleLeaveRoom() {
   if (!appState.room) {
-    appState.errorMessage = "Aktif oda bulunamadı.";
+    appState.errorMessage = t("errorActiveRoomNotFound");
     render();
     return;
   }
 
-  const shouldLeave = window.confirm("Odadan ayrılmak istediğine emin misin?");
+  const shouldLeave = window.confirm(t("confirmLeaveRoom"));
 
   if (!shouldLeave) {
     return;
@@ -815,13 +1104,13 @@ function handleLeaveRoom() {
 */
 function handleTransferMaster(targetSocketId) {
   if (!appState.room) {
-    appState.errorMessage = "Aktif oda bulunamadı.";
+    appState.errorMessage = t("errorActiveRoomNotFound");
     render();
     return;
   }
 
   if (!appState.currentUser.isMaster) {
-    appState.errorMessage = "Bu işlemi sadece Scrum Master yapabilir.";
+    appState.errorMessage = t("errorOnlyMasterCanDoThis");
     render();
     return;
   }
@@ -831,13 +1120,13 @@ function handleTransferMaster(targetSocketId) {
   );
 
   if (!targetParticipant) {
-    appState.errorMessage = "Seçilen kullanıcı bulunamadı.";
+    appState.errorMessage = t("errorSelectedUserNotFound");
     render();
     return;
   }
 
   const shouldTransfer = window.confirm(
-    `${targetParticipant.name} yeni Scrum Master olsun mu?`
+    `${targetParticipant.name} ${t("confirmTransferMaster")}`
   );
 
   if (!shouldTransfer) {
@@ -963,8 +1252,15 @@ socket.on("room_state", (roomState) => {
   Server'dan hata mesajı geldiğinde çalışır.
   Kullanıcı oda ekranındaysa oda ekranında kalır, sadece hata mesajı state'e yazılır.
 */
-socket.on("error_message", ({ message }) => {
-  appState.errorMessage = message || "Bir hata oluştu.";
+socket.on("error_message", (payload = {}) => {
+  const { code, message } = payload;
+
+  if (code) {
+    appState.errorMessage = t(code);
+  } else {
+    appState.errorMessage = message || t("GENERIC_ERROR");
+  }
+
   render();
 });
 
@@ -981,7 +1277,7 @@ socket.on("left_room", () => {
   appState.currentUser.isMaster = false;
   appState.joinRoomCode = "";
   appState.errorMessage = "";
-  appState.successMessage = "Odadan ayrıldın.";
+  appState.successMessage = t("leftRoomSuccess");
 
   render();
 });

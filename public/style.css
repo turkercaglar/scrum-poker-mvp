@@ -606,3 +606,49 @@ button:disabled,
   display: block;
   margin-top: 4px;
 }
+
+/* =========================
+   Dil Seçici
+========================= */
+
+.language-switcher {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.language-button {
+  width: auto;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.language-button:hover {
+  background: #f1f5f9;
+}
+
+.language-button.active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+/* =========================
+   İkincil Buton
+========================= */
+
+.secondary-button {
+  background: #ffffff;
+  color: #2563eb;
+  border: 1px solid #2563eb;
+}
+
+.secondary-button:hover {
+  background: #eff6ff;
+}
