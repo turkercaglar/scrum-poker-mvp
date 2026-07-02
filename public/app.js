@@ -177,6 +177,12 @@ const translations = {
     darkMode: "Koyu Mod", 
     lightMode: "Açık Mod",
     toggleTheme: "Tema değiştir",
+    cancel: "İptal",
+    confirm: "Onayla",
+    leaveRoomTitle: "Odadan Ayrıl",
+    transferMasterTitle: "Scrum Master Devret",
+    transferMasterConfirmButton: "Devret",
+    transferMasterMessage: "{name} yeni Scrum Master olsun mu?",
   },
 
   en: {
@@ -291,6 +297,12 @@ const translations = {
     darkMode: "Dark Mode",
     lightMode: "Light Mode",
     toggleTheme: "Toggle theme",
+    cancel: "Cancel",
+    confirm: "Confirm",
+    leaveRoomTitle: "Leave Room",
+    transferMasterTitle: "Transfer Scrum Master",
+    transferMasterConfirmButton: "Transfer",
+    transferMasterMessage: "Should {name} become the new Scrum Master?",
   }
 };
 
@@ -308,6 +320,16 @@ function t(key) {
   }
 
   return translatedText;
+}
+
+function tWithParams(key, params = {}) {
+  let text = t(key);
+
+  Object.entries(params).forEach(([paramKey, paramValue]) => {
+    text = text.replaceAll(`{${paramKey}}`, String(paramValue));
+  });
+
+  return text;
 }
 
 /*
@@ -418,7 +440,9 @@ const appState = {
   selectedVote: null,
   joinRoomCode: getInitialRoomCodeFromUrl(),
   errorMessage: "",
-  successMessage: ""
+  successMessage: "",
+  toast: null,
+  modal: null,
 };
 
 /*
@@ -451,15 +475,8 @@ function getInviteLink(roomCode) {
   Toast sistemini ileride daha gelişmiş hale getireceğiz.
 */
 function setSuccessMessage(message) {
-  appState.successMessage = message;
-  render();
-
-  setTimeout(() => {
-    if (appState.successMessage === message) {
-      appState.successMessage = "";
-      render();
-    }
-  }, 2500);
+  appState.successMessage = "";
+  showToast("success", message);
 }
 
 /*
@@ -473,6 +490,85 @@ function escapeHtml(value) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#039;");
+}
+
+let toastTimeoutId = null;
+
+function showToast(type, message) {
+  appState.toast = {
+    type,
+    message
+  };
+
+  if (toastTimeoutId) {
+    clearTimeout(toastTimeoutId);
+  }
+
+  render();
+
+  toastTimeoutId = setTimeout(() => {
+    appState.toast = null;
+    render();
+  }, 3000);
+}
+
+function closeToast() {
+  if (toastTimeoutId) {
+    clearTimeout(toastTimeoutId);
+  }
+
+  appState.toast = null;
+  render();
+}
+
+function getToastIcon(type) {
+  if (type === "success") {
+    return "✓";
+  }
+
+  if (type === "error") {
+    return "!";
+  }
+
+  return "i";
+}
+
+function renderToast() {
+  if (!appState.toast) {
+    return "";
+  }
+
+  return `
+    <div class="toast-container">
+      <div class="toast toast-${escapeHtml(appState.toast.type)}">
+        <div class="toast-icon">
+          ${getToastIcon(appState.toast.type)}
+        </div>
+
+        <div class="toast-message">
+          ${escapeHtml(appState.toast.message)}
+        </div>
+
+        <button
+          class="toast-close-button"
+          type="button"
+          aria-label="Close notification"
+        >
+          ×
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function bindToastEvents() {
+  const toastCloseButton = document.querySelector(".toast-close-button");
+
+  if (!toastCloseButton) {
+    return;
+  }
+
+  toastCloseButton.addEventListener("click", closeToast);
 }
 
 function getParticipantInitials(name) {
@@ -492,6 +588,107 @@ function getParticipantInitials(name) {
   return initials.toLocaleUpperCase(
     appState.language === "tr" ? "tr-TR" : "en-US"
   );
+}
+
+function showConfirmModal({
+  title,
+  message,
+  confirmText = t("confirm"),
+  cancelText = t("cancel"),
+  variant = "default",
+  onConfirm
+}) {
+  appState.modal = {
+    title,
+    message,
+    confirmText,
+    cancelText,
+    variant,
+    onConfirm
+  };
+
+  render();
+}
+
+function closeModal() {
+  appState.modal = null;
+  render();
+}
+
+function confirmModalAction() {
+  if (!appState.modal) {
+    return;
+  }
+
+  const action = appState.modal.onConfirm;
+
+  appState.modal = null;
+  render();
+
+  if (typeof action === "function") {
+    action();
+  }
+}
+
+function renderModal() {
+  if (!appState.modal) {
+    return "";
+  }
+
+  return `
+    <div class="modal-overlay">
+      <div class="modal-card modal-${escapeHtml(appState.modal.variant)}">
+        <div class="modal-icon">
+          ${appState.modal.variant === "danger" ? "!" : "?"}
+        </div>
+
+        <div class="modal-content">
+          <h3>${escapeHtml(appState.modal.title)}</h3>
+          <p>${escapeHtml(appState.modal.message)}</p>
+        </div>
+
+        <div class="modal-actions">
+          <button
+            id="modalCancelButton"
+            class="modal-cancel-button"
+            type="button"
+          >
+            ${escapeHtml(appState.modal.cancelText)}
+          </button>
+
+          <button
+            id="modalConfirmButton"
+            class="modal-confirm-button"
+            type="button"
+          >
+            ${escapeHtml(appState.modal.confirmText)}
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function bindModalEvents() {
+  const modalCancelButton = document.getElementById("modalCancelButton");
+  const modalConfirmButton = document.getElementById("modalConfirmButton");
+  const modalOverlay = document.querySelector(".modal-overlay");
+
+  if (modalCancelButton) {
+    modalCancelButton.addEventListener("click", closeModal);
+  }
+
+  if (modalConfirmButton) {
+    modalConfirmButton.addEventListener("click", confirmModalAction);
+  }
+
+  if (modalOverlay) {
+    modalOverlay.addEventListener("click", (event) => {
+      if (event.target === modalOverlay) {
+        closeModal();
+      }
+    });
+  }
 }
 
 /*
@@ -533,6 +730,9 @@ function renderHomeScreen() {
         ${renderLanguageSwitcher()}
       </div>
     </div>
+
+    ${renderToast()}
+    ${renderModal()}
 
     <section class="home-layout">
       <div class="home-hero">
@@ -626,6 +826,8 @@ function renderHomeScreen() {
 
   bindLanguageSwitcherEvents();
   bindThemeToggleEvents();
+  bindToastEvents();
+  bindModalEvents();
 }
 
 /*
@@ -651,6 +853,9 @@ function renderRoomScreen() {
         ${renderLanguageSwitcher()}
       </div>
     </div>
+
+    ${renderToast()}
+    ${renderModal()}
 
     <section class="room-dashboard">
       <div class="room-dashboard-header">
@@ -1032,6 +1237,8 @@ document.querySelectorAll(".transfer-master-button").forEach((button) => {
 
 bindLanguageSwitcherEvents();
 bindThemeToggleEvents();
+bindToastEvents();
+bindModalEvents();
 
 }
 
@@ -1333,22 +1540,26 @@ async function handleCopyInviteLink() {
 */
 function handleLeaveRoom() {
   if (!appState.room) {
-    appState.errorMessage = t("errorActiveRoomNotFound");
-    render();
+    showToast("error", t("errorActiveRoomNotFound"));
     return;
   }
 
-  const shouldLeave = window.confirm(t("confirmLeaveRoom"));
+  const roomCode = appState.room.code;
 
-  if (!shouldLeave) {
-    return;
-  }
+  showConfirmModal({
+    title: t("leaveRoomTitle"),
+    message: t("confirmLeaveRoom"),
+    confirmText: t("leaveRoom"),
+    cancelText: t("cancel"),
+    variant: "danger",
+    onConfirm: () => {
+      socket.emit("leave_room", {
+        roomCode
+      });
 
-  socket.emit("leave_room", {
-    roomCode: appState.room.code
+      console.log("Odadan ayrılma isteği gönderildi.");
+    }
   });
-
-  console.log("Odadan ayrılma isteği gönderildi.");
 }
 
 /*
@@ -1357,14 +1568,12 @@ function handleLeaveRoom() {
 */
 function handleTransferMaster(targetSocketId) {
   if (!appState.room) {
-    appState.errorMessage = t("errorActiveRoomNotFound");
-    render();
+    showToast("error", t("errorActiveRoomNotFound"));
     return;
   }
 
   if (!appState.currentUser.isMaster) {
-    appState.errorMessage = t("errorOnlyMasterCanDoThis");
-    render();
+    showToast("error", t("errorOnlyMasterCanDoThis"));
     return;
   }
 
@@ -1373,25 +1582,30 @@ function handleTransferMaster(targetSocketId) {
   );
 
   if (!targetParticipant) {
-    appState.errorMessage = t("errorSelectedUserNotFound");
-    render();
+    showToast("error", t("errorSelectedUserNotFound"));
     return;
   }
 
-  const shouldTransfer = window.confirm(
-    `${targetParticipant.name} ${t("confirmTransferMaster")}`
-  );
+  showConfirmModal({
+    title: t("transferMasterTitle"),
+    message: tWithParams("transferMasterMessage", {
+      name: targetParticipant.name
+    }),
+    confirmText: t("transferMasterConfirmButton"),
+    cancelText: t("cancel"),
+    variant: "default",
+    onConfirm: () => {
+      socket.emit("transfer_master", {
+        roomCode: appState.room.code,
+        targetSocketId
+      });
 
-  if (!shouldTransfer) {
-    return;
-  }
-
-  socket.emit("transfer_master", {
-    roomCode: appState.room.code,
-    targetSocketId
+      console.log(
+        "Scrum Master devretme isteği gönderildi:",
+        targetParticipant.name
+      );
+    }
   });
-
-  console.log("Scrum Master devretme isteği gönderildi:", targetParticipant.name);
 }
 
 /*
@@ -1508,13 +1722,12 @@ socket.on("room_state", (roomState) => {
 socket.on("error_message", (payload = {}) => {
   const { code, message } = payload;
 
-  if (code) {
-    appState.errorMessage = t(code);
-  } else {
-    appState.errorMessage = message || t("GENERIC_ERROR");
-  }
+  const errorMessage = code
+    ? t(code)
+    : message || t("GENERIC_ERROR");
 
-  render();
+  appState.errorMessage = "";
+  showToast("error", errorMessage);
 });
 
 /*
@@ -1522,17 +1735,15 @@ socket.on("error_message", (payload = {}) => {
   Kullanıcı ana ekrana döner.
 */
 socket.on("left_room", () => {
-  console.log("Odadan ayrılma onayı geldi.");
-
   appState.screen = "home";
   appState.room = null;
   appState.selectedVote = null;
   appState.currentUser.isMaster = false;
   appState.joinRoomCode = "";
   appState.errorMessage = "";
-  appState.successMessage = t("leftRoomSuccess");
+  appState.successMessage = "";
 
-  render();
+  showToast("success", t("leftRoomSuccess"));
 });
 
 /*
