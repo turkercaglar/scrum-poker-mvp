@@ -1368,13 +1368,6 @@ button:disabled {
   font-size: 28px;
 }
 
-.room-side-column .participant-list li {
-  background: #ffffff;
-}
-
-.room-side-column .participant-list li.current-user {
-  background: #eff6ff;
-}
 
 .room-side-column .room-actions {
   margin-top: 18px;
@@ -1522,18 +1515,6 @@ button:disabled {
   background:
     linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
-}
-
-/* Katılımcı kartları daha canlı dursun */
-.participant-list li {
-  background:
-    linear-gradient(135deg, #ffffff 0%, #f8fbff 100%);
-  border-color: #dbeafe;
-}
-
-.participant-list li.current-user {
-  background:
-    linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
 }
 
 /* Vote kartlarının beyazlığı biraz yumuşasın */
@@ -2491,32 +2472,6 @@ html[data-theme="dark"] .vote-summary-count {
   background: linear-gradient(180deg, #1e293b 0%, #020617 100%);
 }
 
-/* Participants */
-html[data-theme="dark"] .participant-list li {
-  background:
-    radial-gradient(circle at top left, rgba(37, 99, 235, 0.12), transparent 28%),
-    linear-gradient(180deg, #111827 0%, #0f172a 100%);
-  border-color: rgba(148, 163, 184, 0.22);
-}
-
-html[data-theme="dark"] .participant-list li.current-user {
-  background:
-    radial-gradient(circle at top left, rgba(37, 99, 235, 0.22), transparent 30%),
-    linear-gradient(180deg, #172554 0%, #111827 100%);
-  border-color: rgba(96, 165, 250, 0.38);
-}
-
-html[data-theme="dark"] .participant-label {
-  background: rgba(148, 163, 184, 0.12);
-  color: #cbd5e1;
-}
-
-html[data-theme="dark"] .master-label,
-html[data-theme="dark"] .role-badge {
-  background: rgba(37, 99, 235, 0.24);
-  color: #bfdbfe;
-}
-
 /* Messages */
 html[data-theme="dark"] .error-message {
   background: rgba(127, 29, 29, 0.34);
@@ -3077,157 +3032,6 @@ html[data-theme="dark"] .modal-cancel-button:hover {
   }
 }
 
-/* =========================
-   Final - Clean Participants Panel
-========================= */
-
-.participant-list {
-  list-style: none;
-  display: grid;
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-}
-
-.participant-list li {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 10px;
-  padding: 14px;
-  border-radius: 18px;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(248, 251, 255, 0.96));
-  border: 1px solid rgba(203, 213, 225, 0.95);
-  box-shadow:
-    0 10px 24px rgba(15, 23, 42, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.90);
-}
-
-.participant-list li.current-user {
-  background:
-    radial-gradient(circle at top left, rgba(37, 99, 235, 0.12), transparent 34%),
-    linear-gradient(180deg, #eef6ff 0%, #f8fbff 100%);
-  border-color: rgba(37, 99, 235, 0.36);
-}
-
-.participant-main {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.participant-avatar {
-  width: 42px;
-  height: 42px;
-  flex: 0 0 42px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 14px;
-  background:
-    linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
-  color: #ffffff;
-  font-size: 15px;
-  font-weight: 950;
-  box-shadow:
-    0 12px 24px rgba(37, 99, 235, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
-}
-
-.participant-info {
-  min-width: 0;
-  flex: 1 1 auto;
-}
-
-.participant-name {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex-wrap: wrap;
-  min-width: 0;
-  color: #0f172a;
-  font-size: 14px;
-  font-weight: 900;
-  line-height: 1.2;
-}
-
-.participant-name strong {
-  max-width: 135px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.participant-name small {
-  display: inline-flex;
-  align-items: center;
-  height: 20px;
-  padding: 0 7px;
-  border-radius: 999px;
-  background: rgba(37, 99, 235, 0.12);
-  color: #2563eb;
-  font-size: 10px;
-  font-weight: 950;
-  white-space: nowrap;
-}
-
-.vote-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 5px;
-  color: #64748b;
-  font-size: 12px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.participant-role-actions {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 8px;
-  flex-wrap: wrap;
-  padding-left: 54px;
-}
-
-.participant-label,
-.master-label,
-.role-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 26px;
-  padding: 0 11px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 950;
-  line-height: 1;
-  white-space: nowrap;
-}
-
-.participant-label {
-  background: rgba(100, 116, 139, 0.12);
-  color: #475569;
-}
-
-.master-label,
-.role-badge {
-  background: rgba(37, 99, 235, 0.14);
-  color: #2563eb;
-}
-
-.transfer-master-button {
-  width: auto;
-  min-height: 32px;
-  padding: 0 13px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 950;
-  white-space: nowrap;
-}
-
 /* Dark mode */
 html[data-theme="dark"] .participant-list li {
   background:
@@ -3303,43 +3107,553 @@ html[data-theme="dark"] .role-badge {
 }
 
 /* =========================
-   Final - Participant Compact Polish
+   Final - Participants Panel
 ========================= */
 
+.participant-list {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+}
+
 .participant-list li {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
   padding: 12px;
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(248, 251, 255, 0.96));
+  border: 1px solid rgba(203, 213, 225, 0.95);
+  box-shadow:
+    0 10px 24px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.90);
+}
+
+.participant-list li.current-user {
+  background:
+    radial-gradient(circle at top left, rgba(37, 99, 235, 0.12), transparent 34%),
+    linear-gradient(180deg, #eef6ff 0%, #f8fbff 100%);
+  border-color: rgba(37, 99, 235, 0.36);
 }
 
 .participant-main {
+  display: flex;
+  align-items: center;
   gap: 10px;
+  min-width: 0;
+  flex-wrap: wrap;
 }
 
 .participant-avatar {
   width: 40px;
   height: 40px;
-  flex-basis: 40px;
+  flex: 0 0 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background:
+    linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 950;
+  box-shadow:
+    0 12px 24px rgba(37, 99, 235, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.participant-info {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.participant-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  min-width: 0;
+  color: #0f172a;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.participant-name strong {
+  max-width: 135px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.participant-name small {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: rgba(37, 99, 235, 0.12);
+  color: #2563eb;
+  font-size: 10px;
+  font-weight: 950;
+  white-space: nowrap;
+}
+
+.vote-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 3px;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
 }
 
 .participant-role-actions {
+  flex: 0 0 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  flex-wrap: wrap;
   padding-left: 50px;
   margin-top: -4px;
-  gap: 7px;
 }
 
 .participant-label,
 .master-label,
 .role-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 24px;
   padding: 0 10px;
+  border-radius: 999px;
   font-size: 10px;
+  font-weight: 950;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.participant-label {
+  background: rgba(100, 116, 139, 0.12);
+  color: #475569;
+}
+
+.master-label,
+.role-badge {
+  background: rgba(37, 99, 235, 0.14);
+  color: #2563eb;
 }
 
 .transfer-master-button {
+  width: auto;
   min-height: 30px;
   padding: 0 12px;
+  border-radius: 999px;
   font-size: 10px;
+  font-weight: 950;
+  white-space: nowrap;
+
+  .participant-list + .leave-button {
+  margin-top: 16px;
 }
 
-.vote-status {
-  margin-top: 3px;
+.leave-button {
+  width: 100%;
+}
+
+}
+
+/* Dark mode */
+html[data-theme="dark"] .participant-list li {
+  background:
+    radial-gradient(circle at top left, rgba(37, 99, 235, 0.14), transparent 34%),
+    linear-gradient(180deg, #111827 0%, #0f172a 100%);
+  border-color: rgba(148, 163, 184, 0.22);
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+html[data-theme="dark"] .participant-list li.current-user {
+  background:
+    radial-gradient(circle at top left, rgba(37, 99, 235, 0.24), transparent 34%),
+    linear-gradient(180deg, #172554 0%, #111827 100%);
+  border-color: rgba(147, 197, 253, 0.45);
+}
+
+html[data-theme="dark"] .participant-name {
+  color: #f8fafc;
+}
+
+html[data-theme="dark"] .participant-name small {
+  background: rgba(37, 99, 235, 0.26);
+  color: #bfdbfe;
+}
+
+html[data-theme="dark"] .vote-status {
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"] .participant-label {
+  background: rgba(148, 163, 184, 0.14);
+  color: #cbd5e1;
+}
+
+html[data-theme="dark"] .master-label,
+html[data-theme="dark"] .role-badge {
+  background: rgba(37, 99, 235, 0.26);
+  color: #bfdbfe;
+}
+
+@media (max-width: 520px) {
+  .participant-role-actions {
+    padding-left: 0;
+  }
+
+  .participant-name strong {
+    max-width: 180px;
+  }
+}
+
+/* =========================
+   Final - Team Panel Spacing
+========================= */
+
+.team-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.team-panel .participant-list {
+  margin: 0;
+}
+
+.team-panel .leave-button {
+  width: 100%;
+  margin-top: 0 !important;
+}
+
+/* =========================
+   Final - Light Mode Visual Polish
+========================= */
+
+/* Light mode'da room code banner daha uyumlu dursun */
+html:not([data-theme="dark"]) .room-banner {
+  background:
+    radial-gradient(circle at top right, rgba(34, 197, 94, 0.16), transparent 34%),
+    linear-gradient(135deg, #f8fbff 0%, #eef6ff 48%, #eafdf5 100%);
+  color: #0f172a;
+  border-bottom: 1px solid rgba(199, 215, 238, 0.75);
+}
+
+html:not([data-theme="dark"]) .room-banner .muted {
+  color: #64748b;
+}
+
+html:not([data-theme="dark"]) .room-banner .room-header h2,
+html:not([data-theme="dark"]) .room-banner strong {
+  color: #0f172a;
+}
+
+html:not([data-theme="dark"]) .room-banner .role-badge {
+  background: rgba(37, 99, 235, 0.10);
+  color: #1d4ed8;
+  border: 1px solid rgba(37, 99, 235, 0.18);
+  backdrop-filter: none;
+}
+
+/* Light mode'da masa artık çok koyu kalmasın */
+html:not([data-theme="dark"]) .voting-table {
+  border-color: rgba(191, 219, 254, 0.95);
+  background:
+    radial-gradient(circle at 16% 18%, rgba(34, 197, 94, 0.14), transparent 34%),
+    radial-gradient(circle at 86% 86%, rgba(37, 99, 235, 0.16), transparent 38%),
+    linear-gradient(135deg, #f8fbff 0%, #eef6ff 52%, #eafdf5 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 18px 40px rgba(15, 23, 42, 0.10);
+}
+
+html:not([data-theme="dark"]) .voting-table::before {
+  background-image:
+    linear-gradient(rgba(37, 99, 235, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37, 99, 235, 0.045) 1px, transparent 1px);
+}
+
+/* Light mode masa üstünde bilgi kutusu daha uyumlu dursun */
+html:not([data-theme="dark"]) .voting-table .selected-vote-info {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(191, 219, 254, 0.95);
+  color: #0f172a;
+}
+
+/* Light mode'da kartlar yeni açık masayla daha kontrastlı dursun */
+html:not([data-theme="dark"]) .vote-card {
+  border-color: rgba(96, 165, 250, 0.34);
+  background:
+    radial-gradient(circle at 16% 14%, var(--card-accent-soft), transparent 30%),
+    radial-gradient(circle at 88% 88%, rgba(34, 197, 94, 0.10), transparent 30%),
+    linear-gradient(160deg, #ffffff 0%, #f5faff 52%, #edf6ff 100%);
+}
+
+html:not([data-theme="dark"]) .vote-card:hover:not(:disabled) {
+  background:
+    radial-gradient(circle at 16% 14%, var(--card-accent-soft), transparent 30%),
+    radial-gradient(circle at 88% 88%, rgba(34, 197, 94, 0.14), transparent 30%),
+    linear-gradient(160deg, #ffffff 0%, #eef7ff 52%, #e3f0ff 100%);
+}
+
+/* Leave Room / Odadan Ayrıl yazısını daha temiz göster */
+.leave-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: antialiased;
+  box-shadow: none;
+}
+
+.leave-button:hover:not(:disabled) {
+  box-shadow: 0 10px 22px rgba(15, 23, 42, 0.14);
+}
+
+/* =========================
+   Final - Typography Polish
+========================= */
+
+:root {
+  --font-sans:
+    Inter,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+}
+
+body,
+input,
+button {
+  font-family: var(--font-sans);
+}
+
+body {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+h1,
+h2,
+h3,
+.brand-mini,
+.home-hero h1,
+.room-dashboard-header h1,
+.panel-heading h3,
+.home-card-heading h2 {
+  font-family: var(--font-sans);
+  font-weight: 850;
+  letter-spacing: -0.055em;
+}
+
+label,
+button,
+.language-button,
+.theme-toggle,
+.feature-pills span,
+.role-badge,
+.master-label,
+.participant-label,
+.transfer-master-button {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.home-hero p,
+.room-dashboard-header p,
+.home-card-heading p,
+.info-box,
+.vote-status,
+.muted {
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+/* Buton yazıları daha temiz ve dengeli görünsün */
+button {
+  line-height: 1;
+  text-rendering: geometricPrecision;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Leave Room özel düzeltme */
+.leave-button {
+  font-weight: 850;
+  letter-spacing: -0.02em;
+}
+
+/* Poker kartı içindeki değerler net kalsın */
+.card-center {
+  font-family: var(--font-sans);
+  font-weight: 950;
+  letter-spacing: -0.045em;
+}
+
+.card-corner,
+.card-subtitle {
+  font-family: var(--font-sans);
+}
+
+/* =========================
+   Final - Master Action Buttons Polish
+========================= */
+
+.master-controls {
+  gap: 14px;
+}
+
+/* Reveal Votes - daha sakin, premium yeşil/teal */
+.master-controls .reveal-button,
+.master-controls button:first-child {
+  background:
+    linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+  color: #ffffff;
+  border: 1px solid rgba(20, 184, 166, 0.42);
+  box-shadow:
+    0 12px 24px rgba(15, 118, 110, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.master-controls .reveal-button:hover:not(:disabled),
+.master-controls button:first-child:hover:not(:disabled) {
+  background:
+    linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+  border-color: rgba(45, 212, 191, 0.55);
+  box-shadow:
+    0 14px 28px rgba(15, 118, 110, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+/* Reset Votes - kırmızı yerine daha kontrollü rose/bordo */
+.master-controls .reset-button {
+  background:
+    linear-gradient(135deg, #9f3848 0%, #be445b 100%);
+  color: #ffffff;
+  border: 1px solid rgba(244, 114, 182, 0.28);
+  box-shadow:
+    0 12px 24px rgba(159, 56, 72, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.master-controls .reset-button:hover:not(:disabled) {
+  background:
+    linear-gradient(135deg, #be445b 0%, #9f3848 100%);
+  border-color: rgba(251, 113, 133, 0.44);
+  box-shadow:
+    0 14px 28px rgba(159, 56, 72, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+/* Light mode'da butonlar masaya daha yumuşak otursun */
+html:not([data-theme="dark"]) .master-controls .reveal-button,
+html:not([data-theme="dark"]) .master-controls button:first-child {
+  background:
+    linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);
+}
+
+html:not([data-theme="dark"]) .master-controls .reset-button {
+  background:
+    linear-gradient(135deg, #9f3848 0%, #c05668 100%);
+}
+
+/* Dark mode'da neon gibi parlamasın */
+html[data-theme="dark"] .master-controls .reveal-button,
+html[data-theme="dark"] .master-controls button:first-child {
+  background:
+    linear-gradient(135deg, #115e59 0%, #0f766e 100%);
+  border-color: rgba(45, 212, 191, 0.30);
+  box-shadow:
+    0 12px 26px rgba(0, 0, 0, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+html[data-theme="dark"] .master-controls .reset-button {
+  background:
+    linear-gradient(135deg, #7f2d3a 0%, #9f3848 100%);
+  border-color: rgba(251, 113, 133, 0.26);
+  box-shadow:
+    0 12px 26px rgba(0, 0, 0, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+/* Disabled durumda daha sakin */
+.master-controls .reveal-button:disabled,
+.master-controls .reset-button:disabled {
+  opacity: 0.55;
+  box-shadow: none;
+}
+
+/* =========================
+   Final - Topic Update Button Polish
+========================= */
+
+.topic-form #updateTopicButton {
+  width: auto;
+  min-width: 128px;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(37, 99, 235, 0.28);
+  background:
+    linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  color: #ffffff;
+  font-weight: 850;
+  letter-spacing: -0.015em;
+  box-shadow:
+    0 12px 24px rgba(15, 23, 42, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+.topic-form #updateTopicButton:hover:not(:disabled) {
+  background:
+    linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  border-color: rgba(96, 165, 250, 0.55);
+}
+
+/* Light mode */
+html:not([data-theme="dark"]) .topic-form #updateTopicButton {
+  background:
+    linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #ffffff;
+  border-color: rgba(15, 23, 42, 0.18);
+}
+
+/* Dark mode */
+html[data-theme="dark"] .topic-form #updateTopicButton {
+  background:
+    linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  border-color: rgba(96, 165, 250, 0.38);
+  box-shadow:
+    0 12px 26px rgba(0, 0, 0, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+html[data-theme="dark"] .topic-form #updateTopicButton:hover:not(:disabled) {
+  background:
+    linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  border-color: rgba(147, 197, 253, 0.48);
 }

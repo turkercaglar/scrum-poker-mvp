@@ -15,7 +15,7 @@ export const translations = {
     roomCodePlaceholder: "Örn: ABC123",
     joinRoom: "Odaya Katıl",
 
-    scrumMaster: "Scrum Master",
+    scrumMaster: "Yönetici",
     participant: "Katılımcı",
     participants: "Katılımcılar",
     participantCount: "Katılımcı Sayısı",
@@ -48,14 +48,14 @@ export const translations = {
     voteSummary: "Oy Dağılımı",
     noVotesYet: "Henüz oy yok.",
 
-    makeMaster: "Master Yap",
+    makeMaster: "Yönetici Yap",
     leaveRoom: "Odadan Ayrıl",
 
     roomStoredInMemory:
       "Bu oda şu anda server belleğinde tutuluyor. Sayfayı yenilersen MVP kapsamında durumu korumayız.",
 
     masterRoomDescription:
-      "Scrum Master olarak odayı yönetiyorsun. Takımı katılıma, tahmin turunu belirleyebilirsin.",
+      "Yönetici olarak odayı yönetiyorsun. Takımı katılıma, tahmin turunu belirleyebilirsin.",
     participantRoomDescription:
       "Takıma katıldın. Tahmin turunu bekleyebilir ve kart seçebilirsin.",
 
@@ -66,10 +66,10 @@ export const translations = {
     reconnecting: "Yeniden bağlanıyor",
 
     confirmLeaveRoom: "Odadan ayrılmak istediğine emin misin?",
-    confirmTransferMaster: "yeni Scrum Master olsun mu?",
+    confirmTransferMaster: "yeni Yönetici olsun mu?",
 
     errorActiveRoomNotFound: "Aktif oda bulunamadı.",
-    errorOnlyMasterCanDoThis: "Bu işlemi sadece Scrum Master yapabilir.",
+    errorOnlyMasterCanDoThis: "Bu işlemi sadece Yönetici yapabilir.",
     errorSelectedUserNotFound: "Seçilen kullanıcı bulunamadı.",
 
     leftRoomSuccess: "Odadan ayrıldın.",
@@ -85,16 +85,16 @@ export const translations = {
     INVALID_VOTE: "Geçersiz oy seçimi.",
     VOTES_ALREADY_REVEALED: "Oylar açıldıktan sonra oy değiştirilemez.",
     PARTICIPANT_NOT_FOUND: "Katılımcı bulunamadı.",
-    ONLY_MASTER_CAN_REVEAL: "Oyları sadece Scrum Master açabilir.",
-    ONLY_MASTER_CAN_RESET: "Oyları sadece Scrum Master sıfırlayabilir.",
-    ONLY_MASTER_CAN_UPDATE_TOPIC: "Tahmin başlığını sadece Scrum Master güncelleyebilir.",
+    ONLY_MASTER_CAN_REVEAL: "Oyları sadece Yönetici açabilir.",
+    ONLY_MASTER_CAN_RESET: "Oyları sadece Yönetici sıfırlayabilir.",
+    ONLY_MASTER_CAN_UPDATE_TOPIC: "Tahmin başlığını sadece Yönetici güncelleyebilir.",
     TOPIC_INVALID: "Tahmin başlığı geçerli değil.",
     TOPIC_TOO_LONG: "Tahmin başlığı en fazla 80 karakter olabilir.",
     ALREADY_NOT_IN_ROOM: "Zaten aktif bir odada değilsin.",
     NOT_ALLOWED_TO_LEAVE_ROOM: "Bu odadan ayrılma yetkin yok.",
-    INVALID_MASTER_TARGET: "Yeni Scrum Master seçimi geçerli değil.",
-    ONLY_MASTER_CAN_TRANSFER: "Scrum Master rolünü sadece mevcut Scrum Master devredebilir.",
-    ALREADY_MASTER: "Zaten Scrum Master sensin.",
+    INVALID_MASTER_TARGET: "Yeni Yönetici seçimi geçerli değil.",
+    ONLY_MASTER_CAN_TRANSFER: "Yönetici rolünü sadece mevcut Yönetici devredebilir.",
+    ALREADY_MASTER: "Zaten Yönetici sensin.",
     TARGET_USER_NOT_FOUND: "Seçilen kullanıcı odada bulunamadı.",
 
     homeBadge: "Gerçek zamanlı takım tahmini",
@@ -117,9 +117,9 @@ export const translations = {
     cancel: "İptal",
     confirm: "Onayla",
     leaveRoomTitle: "Odadan Ayrıl",
-    transferMasterTitle: "Scrum Master Devret",
+    transferMasterTitle: "Yönetici Devret",
     transferMasterConfirmButton: "Devret",
-    transferMasterMessage: "{name} yeni Scrum Master olsun mu?",
+    transferMasterMessage: "{name} yeni Yönetici olsun mu?",
   },
 
   en: {
@@ -135,7 +135,7 @@ export const translations = {
     roomCodePlaceholder: "e.g. ABC123",
     joinRoom: "Join Room",
 
-    scrumMaster: "Scrum Master",
+    scrumMaster: "Admin",
     participant: "Participant",
     participants: "Participants",
     participantCount: "Participant Count",
@@ -168,14 +168,14 @@ export const translations = {
     voteSummary: "Vote Summary",
     noVotesYet: "No votes yet.",
 
-    makeMaster: "Make Master",
+    makeMaster: "Make Admin",
     leaveRoom: "Leave Room",
 
     roomStoredInMemory:
       "This room is currently stored in server memory. If you refresh the page, the MVP does not preserve the state.",
 
     masterRoomDescription:
-      "You are managing this room as the Scrum Master. You can guide the team and set the estimation topic.",
+      "You are managing this room as the Admin. You can guide the team and set the estimation topic.",
     participantRoomDescription:
       "You joined the team. You can wait for the estimation round and select a card.",
 
@@ -186,10 +186,10 @@ export const translations = {
     reconnecting: "Reconnecting",
 
     confirmLeaveRoom: "Are you sure you want to leave the room?",
-    confirmTransferMaster: "become the new Scrum Master?",
+    confirmTransferMaster: "become the new Admin?",
 
     errorActiveRoomNotFound: "Active room was not found.",
-    errorOnlyMasterCanDoThis: "Only the Scrum Master can do this.",
+    errorOnlyMasterCanDoThis: "Only the Admin can do this.",
     errorSelectedUserNotFound: "Selected user was not found.",
 
     leftRoomSuccess: "You left the room.",
@@ -205,16 +205,16 @@ export const translations = {
     INVALID_VOTE: "Invalid vote selection.",
     VOTES_ALREADY_REVEALED: "Votes cannot be changed after they are revealed.",
     PARTICIPANT_NOT_FOUND: "Participant not found.",
-    ONLY_MASTER_CAN_REVEAL: "Only the Scrum Master can reveal votes.",
-    ONLY_MASTER_CAN_RESET: "Only the Scrum Master can reset votes.",
-    ONLY_MASTER_CAN_UPDATE_TOPIC: "Only the Scrum Master can update the estimation topic.",
+    ONLY_MASTER_CAN_REVEAL: "Only the Admin can reveal votes.",
+    ONLY_MASTER_CAN_RESET: "Only the Admin can reset votes.",
+    ONLY_MASTER_CAN_UPDATE_TOPIC: "Only the Admin can update the estimation topic.",
     TOPIC_INVALID: "Estimation topic is invalid.",
     TOPIC_TOO_LONG: "Estimation topic can be at most 80 characters.",
     ALREADY_NOT_IN_ROOM: "You are not in an active room.",
     NOT_ALLOWED_TO_LEAVE_ROOM: "You are not allowed to leave this room.",
-    INVALID_MASTER_TARGET: "New Scrum Master selection is invalid.",
-    ONLY_MASTER_CAN_TRANSFER: "Only the current Scrum Master can transfer the Scrum Master role.",
-    ALREADY_MASTER: "You are already the Scrum Master.",
+    INVALID_MASTER_TARGET: "New Admin selection is invalid.",
+    ONLY_MASTER_CAN_TRANSFER: "Only the current Admin can transfer the Admin role.",
+    ALREADY_MASTER: "You are already the Admin.",
     TARGET_USER_NOT_FOUND: "Selected user was not found in the room.",
 
     homeBadge: "Real-time team estimation",
@@ -237,9 +237,9 @@ export const translations = {
     cancel: "Cancel",
     confirm: "Confirm",
     leaveRoomTitle: "Leave Room",
-    transferMasterTitle: "Transfer Scrum Master",
+    transferMasterTitle: "Transfer Admin",
     transferMasterConfirmButton: "Transfer",
-    transferMasterMessage: "Should {name} become the new Scrum Master?",
+    transferMasterMessage: "Should {name} become the new Admin?",
   }
 };
 

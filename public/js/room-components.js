@@ -359,7 +359,7 @@ export function renderTeamPanelComponent({
   t
 }) {
   return `
-    <section class="side-panel">
+    <section class="side-panel team-panel">
       <div class="panel-heading">
         <h3>${t("teamPanel")}</h3>
       </div>
