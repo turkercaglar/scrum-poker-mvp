@@ -1,0 +1,13 @@
+const ROOM_CODE_LENGTH = 6;
+const ROOM_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+const VALID_VOTES = ["XXS", "XS", "S", "M", "L", "XL", "?"];
+
+const MAX_TOPIC_LENGTH = 80;
+
+module.exports = {
+  ROOM_CODE_LENGTH,
+  ROOM_CODE_CHARS,
+  VALID_VOTES,
+  MAX_TOPIC_LENGTH
+};
