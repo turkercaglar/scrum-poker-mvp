@@ -7,7 +7,7 @@ function getVoteSummary(room) {
     summary[vote] = 0;
   }
 
-  for (const participant of room.participants.values()) {
+  for (const participant of room.participants) {
     if (participant.vote) {
       summary[participant.vote] += 1;
     }
@@ -16,16 +16,24 @@ function getVoteSummary(room) {
   return summary;
 }
 
+function isParticipantMaster(room, participant) {
+  if (room.masterParticipantId) {
+    return participant.participantId === room.masterParticipantId;
+  }
+
+  return participant.socketId === room.masterSocketId;
+}
+
 function getPublicRoomState(room) {
-  const participants = Array.from(room.participants.values()).map(
-    (participant) => ({
-      socketId: participant.socketId,
-      name: participant.name,
-      isMaster: participant.socketId === room.masterSocketId,
-      hasVoted: Boolean(participant.vote),
-      vote: room.votesRevealed ? participant.vote : null
-    })
-  );
+  const participants = room.participants.map((participant) => ({
+    participantId: participant.participantId,
+    socketId: participant.socketId,
+    name: participant.name,
+    isMaster: isParticipantMaster(room, participant),
+    isConnected: !participant.disconnectedAt,
+    hasVoted: Boolean(participant.vote),
+    vote: room.votesRevealed ? participant.vote : null
+  }));
 
   const votedCount = participants.filter(
     (participant) => participant.hasVoted

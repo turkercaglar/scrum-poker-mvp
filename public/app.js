@@ -27,7 +27,8 @@ import {
   escapeHtml,
   getInitialRoomCodeFromUrl,
   getInviteLink,
-  getParticipantInitials
+  getParticipantInitials,
+  getOrCreateParticipantId
 } from "./js/utils.js";
 
 import { registerSocketEvents } from "./js/socket-events.js";
@@ -136,6 +137,7 @@ const appState = {
   connectionStatus: "connecting",
   currentUser: {
     socketId: "",
+    participantId: getOrCreateParticipantId(),
     name: "",
     isMaster: false
   },
@@ -606,7 +608,8 @@ function handleCreateRoom() {
   appState.errorMessage = "";
 
   socket.emit("create_room", {
-    name
+    name,
+    participantId: appState.currentUser.participantId
   });
 }
 
@@ -623,8 +626,9 @@ function handleJoinRoom() {
   appState.joinRoomCode = roomCode.toUpperCase();
 
   socket.emit("join_room", {
-  name,
-  roomCode: appState.joinRoomCode
+    name,
+    roomCode,
+    participantId: appState.currentUser.participantId
   });
 
   if (!name) {

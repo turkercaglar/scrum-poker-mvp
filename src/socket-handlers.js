@@ -1,4 +1,10 @@
 const {
+  generateRoomCode,
+  createParticipant,
+  createRoom
+} = require("./rooms");
+
+const {
   normalizeRoomCode,
   validateName,
   validateRoomCode,
@@ -7,18 +13,6 @@ const {
 } = require("./validators");
 
 const {
-  generateRoomCode,
-  createRoom,
-  createParticipant
-} = require("./rooms");
-
-const {
-  isRoomMaster,
-  removeSocketFromRoom
-} = require("./room-lifecycle");
-
-const {
-  findParticipant,
   castVote,
   revealVotes,
   resetVotes,
@@ -26,396 +20,427 @@ const {
   transferMaster
 } = require("./room-actions");
 
+const {
+  isRoomMaster,
+  findParticipantBySocketId,
+  findParticipantByParticipantId,
+  reconnectParticipant,
+  removeSocketFromRoom
+} = require("./room-lifecycle");
+
 function emitSocketError(socket, code) {
-  socket.emit("error_message", {
-    code
-  });
+  socket.emit("error_message", { code });
+}
+
+function normalizePayload(payload) {
+  if (payload && typeof payload === "object") {
+    return payload;
+  }
+
+  return {};
+}
+
+function getParticipantId(payload, socket) {
+  const participantId = String(payload.participantId || "").trim();
+
+  if (participantId) {
+    return participantId.slice(0, 120);
+  }
+
+  return socket.id;
+}
+
+function findSingleDisconnectedParticipantByName(room, name) {
+  const matchingParticipants = room.participants.filter(
+    (participant) =>
+      participant.name === name &&
+      participant.disconnectedAt
+  );
+
+  if (matchingParticipants.length !== 1) {
+    return null;
+  }
+
+  return matchingParticipants[0];
 }
 
 function registerSocketHandlers(io, rooms, emitRoomState) {
   io.on("connection", (socket) => {
-    console.log("Yeni kullanıcı bağlandı:", socket.id);
-  
-    /*
-      create_room:
-      Kullanıcı yeni oda oluşturmak istediğinde çalışır.
-      Odayı oluşturan kişi otomatik olarak Scrum Master olur.
-    */
     socket.on("create_room", (payload) => {
-      const name = payload?.name;
+      const data = normalizePayload(payload);
+      const name = String(data.name || "");
       const nameError = validateName(name);
-  
+
       if (nameError) {
         emitSocketError(socket, nameError);
-        ;
         return;
       }
-      
+
+      if (socket.data.roomCode) {
+        removeSocketFromRoom({
+          socket,
+          rooms,
+          emitRoomState,
+          reason: "create_new_room",
+          immediate: true
+        });
+      }
+
       const trimmedName = name.trim();
+      const participantId = getParticipantId(data, socket);
       const roomCode = generateRoomCode(rooms);
-      const room = createRoom(roomCode, socket.id, name);
-  
+
+      const room = createRoom({
+        roomCode,
+        masterSocketId: socket.id,
+        masterName: trimmedName,
+        masterParticipantId: participantId
+      });
+
       rooms.set(roomCode, room);
-  
-      /*
-        socket.join(roomCode):
-        Socket.IO tarafında kullanıcıyı ilgili odaya alır.
-        Böylece io.to(roomCode).emit(...) ile sadece bu odadakilere mesaj gider.
-      */
+
       socket.join(roomCode);
-  
-      /*
-        socket.data:
-        Bu socket'e ait küçük bilgileri saklamak için kullanılır.
-        İleride disconnect/leave_room işlemlerinde işimize yarayacak.
-      */
+
       socket.data.roomCode = roomCode;
       socket.data.name = trimmedName;
-  
+      socket.data.participantId = participantId;
+
       socket.emit("room_created", {
         roomCode,
-        isMaster: true
+        participantId
       });
-  
+
       emitRoomState(roomCode);
-  
-      console.log(`Oda oluşturuldu: ${roomCode} - Master: ${trimmedName}`);
+
+      console.log(`Oda oluşturuldu: ${roomCode} - Yönetici: ${trimmedName}`);
     });
-  
-    /*
-      join_room:
-      Kullanıcı var olan bir odaya oda kodu ile katılmak istediğinde çalışır.
-    */
+
     socket.on("join_room", (payload) => {
-      const name = payload?.name;
-      const roomCode = payload?.roomCode;
-  
+      const data = normalizePayload(payload);
+      const name = String(data.name || "");
+      const roomCode = normalizeRoomCode(data.roomCode);
+
       const nameError = validateName(name);
-  
+
       if (nameError) {
         emitSocketError(socket, nameError);
         return;
       }
-  
+
       const roomCodeError = validateRoomCode(roomCode);
-  
+
       if (roomCodeError) {
         emitSocketError(socket, roomCodeError);
         return;
       }
-  
-      const normalizedRoomCode = normalizeRoomCode(roomCode);
-      const room = rooms.get(normalizedRoomCode);
-  
+
+      const room = rooms.get(roomCode);
+
       if (!room) {
         emitSocketError(socket, "ROOM_NOT_FOUND");
         return;
       }
-  
-      const trimmedName = name.trim();
-  
-      /*
-        Aynı socket zaten bu odadaysa tekrar eklemiyoruz.
-        Bu basit kontrol duplicate participant oluşmasını engeller.
-      */
-      const existingParticipant = room.participants.find(
-        (participant) => participant.socketId === socket.id
-      );
-  
-      if (!existingParticipant) {
-        room.participants.push(createParticipant(socket.id, name));
+
+      if (socket.data.roomCode && socket.data.roomCode !== roomCode) {
+        removeSocketFromRoom({
+          socket,
+          rooms,
+          emitRoomState,
+          reason: "join_other_room",
+          immediate: true
+        });
       }
-  
-      room.updatedAt = Date.now();
-  
-      socket.join(normalizedRoomCode);
-      socket.data.roomCode = normalizedRoomCode;
-      socket.data.name = trimmedName;
-  
-      socket.emit("room_joined", {
-        roomCode: normalizedRoomCode,
-        isMaster: socket.id === room.masterSocketId
+
+      const trimmedName = name.trim();
+      const participantId = getParticipantId(data, socket);
+
+      const existingParticipant = findParticipantByParticipantId(
+        room,
+        participantId
+      );
+
+      if (existingParticipant) {
+        existingParticipant.name = trimmedName;
+
+        reconnectParticipant({
+          socket,
+          room,
+          participant: existingParticipant,
+          roomCode
+        });
+
+        socket.emit("room_joined", {
+          roomCode,
+          participantId
+        });
+
+        emitRoomState(roomCode);
+
+        console.log(`Kullanıcı yeniden bağlandı: ${trimmedName} - Oda: ${roomCode}`);
+
+        return;
+      }
+
+      const existingSocketParticipant = findParticipantBySocketId(room, socket.id);
+
+      if (existingSocketParticipant) {
+        const previousParticipantId = existingSocketParticipant.participantId;
+
+        existingSocketParticipant.participantId = participantId;
+        existingSocketParticipant.name = trimmedName;
+
+        if (room.masterParticipantId === previousParticipantId) {
+          room.masterParticipantId = participantId;
+        }
+
+        reconnectParticipant({
+          socket,
+          room,
+          participant: existingSocketParticipant,
+          roomCode
+        });
+
+        socket.emit("room_joined", {
+          roomCode,
+          participantId
+        });
+
+        emitRoomState(roomCode);
+
+        console.log(`Kullanıcı socket üzerinden güncellendi: ${trimmedName} - Oda: ${roomCode}`);
+
+        return;
+      }
+
+      const disconnectedParticipant = findSingleDisconnectedParticipantByName(
+        room,
+        trimmedName
+      );
+
+      if (disconnectedParticipant) {
+        const previousParticipantId = disconnectedParticipant.participantId;
+
+        disconnectedParticipant.participantId = participantId;
+        disconnectedParticipant.name = trimmedName;
+
+        if (room.masterParticipantId === previousParticipantId) {
+          room.masterParticipantId = participantId;
+        }
+
+        reconnectParticipant({
+          socket,
+          room,
+          participant: disconnectedParticipant,
+          roomCode
+        });
+
+        socket.emit("room_joined", {
+          roomCode,
+          participantId
+        });
+
+        emitRoomState(roomCode);
+
+        console.log(`Kullanıcı isim eşleşmesiyle yeniden bağlandı: ${trimmedName} - Oda: ${roomCode}`);
+
+        return;
+      }
+
+      const participant = createParticipant({
+        socketId: socket.id,
+        participantId,
+        name: trimmedName
       });
-  
-      emitRoomState(normalizedRoomCode);
-  
-      console.log(`Odaya katıldı: ${normalizedRoomCode} - Kullanıcı: ${trimmedName}`);
+
+      room.participants.push(participant);
+      room.updatedAt = Date.now();
+
+      socket.join(roomCode);
+
+      socket.data.roomCode = roomCode;
+      socket.data.name = trimmedName;
+      socket.data.participantId = participantId;
+
+      socket.emit("room_joined", {
+        roomCode,
+        participantId
+      });
+
+      emitRoomState(roomCode);
+
+      console.log(`Kullanıcı katıldı: ${trimmedName} - Oda: ${roomCode}`);
     });
-  
-    /*
-    cast_vote:
-    Kullanıcı bir kart seçtiğinde çalışır.
-    Oy değeri server tarafında doğrulanır ve room state içinde saklanır.
-  
-    Not:
-    Kullanıcı oylar açılmadan önce oyunu değiştirebilir.
-    Yeni oy eski oyun üzerine yazılır.
-  */
-  socket.on("cast_vote", (payload) => {
-    const roomCode = normalizeRoomCode(payload?.roomCode);
-    const vote = payload?.vote;
-  
-    const roomCodeError = validateRoomCode(roomCode);
-  
-    if (roomCodeError) {
-      emitSocketError(socket, roomCodeError);
-      return;
-    }
-  
-    const voteError = validateVote(vote);
-  
-    if (voteError) {
-      emitSocketError(socket, voteError);
-      return;
-    }
-  
-    const room = rooms.get(roomCode);
-  
-    if (!room) {
-      emitSocketError(socket, "ROOM_NOT_FOUND");
-      return;
-    }
-  
-    if (room.votesRevealed) {
-      emitSocketError(socket, "VOTES_ALREADY_REVEALED");
-      return;
-    }
-  
-    const participant = castVote(room, socket.id, vote);
-  
-    if (!participant) {
-      emitSocketError(socket, "PARTICIPANT_NOT_FOUND");
-      return;
-    }
-  
-    emitRoomState(roomCode);
-  
-    console.log(`Oy verildi: ${roomCode} - ${participant.name}: ${vote}`);
-  });
-  
-  /*
-    reveal_votes:
-    Scrum Master oyları açmak istediğinde çalışır.
-  
-    Bu işlem sonucunda votesRevealed true olur.
-    getPublicRoomState fonksiyonu da artık gerçek vote değerlerini client'a gönderir.
-  */
-  socket.on("reveal_votes", (payload) => {
-    const roomCode = normalizeRoomCode(payload?.roomCode);
-  
-    const roomCodeError = validateRoomCode(roomCode);
-  
-    if (roomCodeError) {
-      emitSocketError(socket, roomCodeError);
-      return;
-    }
-  
-    const room = rooms.get(roomCode);
-  
-    if (!room) {
-      emitSocketError(socket, "ROOM_NOT_FOUND");
-      return;
-    }
-  
-    if (!isRoomMaster(socket, room)) {
-      emitSocketError(socket, "ONLY_MASTER_CAN_REVEAL");
-      return; 
-    }
-  
-    revealVotes(room);
-  
-    emitRoomState(roomCode);
-  
-    console.log(`Oylar açıldı: ${roomCode}`);
-  });
-  
-  /*
-    reset_votes:
-    Scrum Master yeni bir tahmin turu başlatmak istediğinde çalışır.
-  
-    Bu işlem:
-    - Tüm kullanıcıların oylarını temizler.
-    - votesRevealed değerini false yapar.
-    - Katılımcı listesini korur.
-    - Oda başlığını korur.
-  */
-  socket.on("reset_votes", (payload) => {
-    const roomCode = normalizeRoomCode(payload?.roomCode);
-  
-    const roomCodeError = validateRoomCode(roomCode);
-  
-    if (roomCodeError) {
-      emitSocketError(socket, roomCodeError);
-      return;
-    }
-  
-    const room = rooms.get(roomCode);
-  
-    if (!room) {
-      emitSocketError(socket, "ROOM_NOT_FOUND");
-      return;
-    }
-  
-    if (!isRoomMaster(socket, room)) {
-      emitSocketError(socket, "ONLY_MASTER_CAN_RESET");
-      return;
+
+    socket.on("cast_vote", (payload) => {
+  const data =
+    typeof payload === "string"
+      ? { vote: payload }
+      : normalizePayload(payload);
+
+  const vote = data.vote;
+
+  const roomCode = socket.data.roomCode;
+  const room = rooms.get(roomCode);
+
+  if (!room) {
+    emitSocketError(socket, "ROOM_NOT_FOUND");
+    return;
   }
-  
-    resetVotes(room);
-  
-    emitRoomState(roomCode);
-  
-    console.log(`Oylar sıfırlandı: ${roomCode}`);
-  });
-  
-  /*
-    update_topic:
-    Scrum Master tahmin edilen iş başlığını değiştirmek istediğinde çalışır.
-  
-    Bu işlem sadece Scrum Master tarafından yapılabilir.
-    Başlık değişince güncel room state tüm odaya gönderilir.
-  */
-  socket.on("update_topic", (payload) => {
-    const roomCode = normalizeRoomCode(payload?.roomCode);
-    const topic = payload?.topic ?? "";
-  
-    const roomCodeError = validateRoomCode(roomCode);
-  
-    if (roomCodeError) {
-      emitSocketError(socket, roomCodeError);
-      return;
-    }
-  
-    const topicError = validateTopic(topic);
-  
-    if (topicError) {
-      emitSocketError(socket, topicError);
-      return;
-    }
-  
-  
-    const room = rooms.get(roomCode);
-  
-    if (!room) {
-      emitSocketError(socket, "ROOM_NOT_FOUND");
-      return;
-    }
-  
-    if (!isRoomMaster(socket, room)) {
-      emitSocketError(socket, "ONLY_MASTER_CAN_UPDATE_TOPIC");
-      return;
-    }
-  
-    updateTopic(room, topic);
-  
-    emitRoomState(roomCode);
-  
-    console.log(`Tahmin başlığı güncellendi: ${roomCode} - ${room.topic || "(boş)"}`);
-  });
-  
-  /*
-    transfer_master:
-    Mevcut Scrum Master, Scrum Master rolünü odadaki başka bir katılımcıya devredebilir.
-  
-    Kurallar:
-    - Sadece mevcut Scrum Master bu işlemi yapabilir.
-    - Aynı anda sadece 1 Scrum Master olur.
-    - Yeni Master atanırsa eski Master otomatik Katılımcı olur.
-  */
-  socket.on("transfer_master", (payload) => {
-    const roomCode = normalizeRoomCode(payload?.roomCode);
-    const targetSocketId = payload?.targetSocketId;
-  
-    const roomCodeError = validateRoomCode(roomCode);
-  
-    if (roomCodeError) {
-      emitSocketError(socket, roomCodeError);
-      return;
-    }
-  
-    if (typeof targetSocketId !== "string" || !targetSocketId.trim()) {
-      emitSocketError(socket, "INVALID_MASTER_TARGET");
-      return;
-    }
-  
-  
-    const room = rooms.get(roomCode);
-  
-    if (!room) {
-      emitSocketError(socket, "ROOM_NOT_FOUND");
-      return;
-    }
-  
-    if (!isRoomMaster(socket, room)) {
-      emitSocketError(socket, "ONLY_MASTER_CAN_TRANSFER");
-      return;
-    }
-  
-    if (targetSocketId === socket.id) {
-      emitSocketError(socket, "ALREADY_MASTER");
-      return;
-    }
-  
-    const targetParticipant = transferMaster(room, targetSocketId);
-  
-    if (!targetParticipant) {
-      emitSocketError(socket, "TARGET_USER_NOT_FOUND");
-      return;
-    }
-  
-    emitRoomState(roomCode);
-    console.log(
-      `Scrum Master devredildi: ${roomCode} - Yeni Master: ${targetParticipant.name}`
-    );
-  });
-  
-  /*
-    leave_room:
-    Kullanıcı bilinçli şekilde "Odadan Ayrıl" butonuna bastığında çalışır.
-  */
-  socket.on("leave_room", (payload) => {
-    console.log("leave_room event geldi:", socket.id, payload);
-    const requestedRoomCode = normalizeRoomCode(payload?.roomCode || socket.data.roomCode);
-  
-    if (!socket.data.roomCode) {
-      emitSocketError(socket, "ALREADY_NOT_IN_ROOM");
-      return;
-    }
-  
-    if (requestedRoomCode !== socket.data.roomCode) {
-      emitSocketError(socket, "NOT_ALLOWED_TO_LEAVE_ROOM");
-      return;
-    }
-  
-    socket.emit("left_room", {
-      roomCode: socket.data.roomCode
+
+  const voteError = validateVote(vote);
+
+  if (voteError) {
+    emitSocketError(socket, voteError);
+    return;
+  }
+
+  if (room.votesRevealed) {
+    emitSocketError(socket, "VOTES_ALREADY_REVEALED");
+    return;
+  }
+
+  const participant = castVote(
+    room,
+    socket.data.participantId || socket.id,
+    vote
+  );
+
+  if (!participant) {
+    emitSocketError(socket, "PARTICIPANT_NOT_FOUND");
+    return;
+  }
+
+  emitRoomState(roomCode);
+
+  console.log(`Oy verildi: ${participant.name} - ${vote}`);
+});
+
+    socket.on("reveal_votes", () => {
+      const roomCode = socket.data.roomCode;
+      const room = rooms.get(roomCode);
+
+      if (!room) {
+        emitSocketError(socket, "ROOM_NOT_FOUND");
+        return;
+      }
+
+      if (!isRoomMaster(socket, room)) {
+        emitSocketError(socket, "ONLY_MASTER_CAN_REVEAL");
+        return;
+      }
+
+      revealVotes(room);
+      emitRoomState(roomCode);
     });
-  
-    removeSocketFromRoom({
-      socket,
-      rooms,
-      emitRoomState,
-      reason: "manual_leave"
+
+    socket.on("reset_votes", () => {
+      const roomCode = socket.data.roomCode;
+      const room = rooms.get(roomCode);
+
+      if (!room) {
+        emitSocketError(socket, "ROOM_NOT_FOUND");
+        return;
+      }
+
+      if (!isRoomMaster(socket, room)) {
+        emitSocketError(socket, "ONLY_MASTER_CAN_RESET");
+        return;
+      }
+
+      resetVotes(room);
+      emitRoomState(roomCode);
     });
-  });
-  
-    /*
-      disconnect:
-      Kullanıcı sekmeyi kapatırsa, interneti koparsa veya socket bağlantısı düşerse çalışır.
-      Bu durumda kullanıcı odadan temizlenir.
-    */
+
+    socket.on("update_topic", (payload) => {
+      const data =
+        typeof payload === "string"
+          ? { topic: payload }
+          : normalizePayload(payload);
+
+      const topic = String(data.topic || "");
+      const roomCode = socket.data.roomCode;
+      const room = rooms.get(roomCode);
+
+      if (!room) {
+        emitSocketError(socket, "ROOM_NOT_FOUND");
+        return;
+      }
+
+      if (!isRoomMaster(socket, room)) {
+        emitSocketError(socket, "ONLY_MASTER_CAN_UPDATE_TOPIC");
+        return;
+      }
+
+      const topicError = validateTopic(topic);
+
+      if (topicError) {
+        emitSocketError(socket, topicError);
+        return;
+      }
+
+      updateTopic(room, topic);
+      emitRoomState(roomCode);
+    });
+
+    socket.on("transfer_master", (payload) => {
+      const data =
+        typeof payload === "string"
+          ? { targetSocketId: payload }
+          : normalizePayload(payload);
+
+      const targetIdentifier =
+        data.targetParticipantId ||
+        data.targetSocketId ||
+        data.socketId;
+
+      const roomCode = socket.data.roomCode;
+      const room = rooms.get(roomCode);
+
+      if (!room) {
+        emitSocketError(socket, "ROOM_NOT_FOUND");
+        return;
+      }
+
+      if (!isRoomMaster(socket, room)) {
+        emitSocketError(socket, "ONLY_MASTER_CAN_TRANSFER");
+        return;
+      }
+
+      const targetParticipant = transferMaster(room, targetIdentifier);
+
+      if (!targetParticipant) {
+        emitSocketError(socket, "PARTICIPANT_NOT_FOUND");
+        return;
+      }
+
+      emitRoomState(roomCode);
+
+      console.log(`Yönetici devredildi: ${targetParticipant.name}`);
+    });
+
+    socket.on("leave_room", () => {
+      removeSocketFromRoom({
+        socket,
+        rooms,
+        emitRoomState,
+        reason: "manual_leave",
+        immediate: true
+      });
+
+      socket.emit("left_room");
+    });
+
     socket.on("disconnect", () => {
       removeSocketFromRoom({
         socket,
         rooms,
         emitRoomState,
-        reason: "disconnect"
+        reason: "disconnect",
+        immediate: false
       });
-      console.log("Kullanıcı bağlantısı koptu:", socket.id);
     });
   });
-  };
-
+}
 
 module.exports = {
   registerSocketHandlers

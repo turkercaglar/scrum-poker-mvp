@@ -1,3 +1,9 @@
+import {
+  getActiveRoomSession,
+  saveActiveRoomSession,
+  clearActiveRoomSession
+} from "./utils.js";
+
 export function registerSocketEvents({
   socket,
   appState,
@@ -8,6 +14,25 @@ export function registerSocketEvents({
   socket.on("connect", () => {
     appState.connectionStatus = "connected";
     appState.currentUser.socketId = socket.id;
+
+    const activeSession = getActiveRoomSession();
+
+    if (
+      activeSession &&
+      activeSession.roomCode &&
+      activeSession.name &&
+      activeSession.participantId
+    ) {
+      appState.currentUser.name = activeSession.name;
+      appState.currentUser.participantId = activeSession.participantId;
+
+      socket.emit("join_room", {
+        roomCode: activeSession.roomCode,
+        name: activeSession.name,
+        participantId: activeSession.participantId
+      });
+    }
+
     render();
   });
 
@@ -16,38 +41,45 @@ export function registerSocketEvents({
     render();
   });
 
-  socket.io.on("reconnect_attempt", () => {
-    appState.connectionStatus = "reconnecting";
-    render();
-  });
-
-  socket.io.on("reconnect", () => {
-    appState.connectionStatus = "connected";
-    appState.currentUser.socketId = socket.id;
-    render();
-  });
-
   socket.on("connect_error", () => {
     appState.connectionStatus = "disconnected";
     render();
   });
 
-  socket.on("room_created", ({ roomCode }) => {
+  socket.on("room_created", ({ roomCode, participantId }) => {
     appState.screen = "room";
     appState.joinRoomCode = roomCode;
     appState.errorMessage = "";
     appState.successMessage = "";
-    appState.selectedVote = null;
+
+    if (participantId) {
+      appState.currentUser.participantId = participantId;
+    }
+
+    saveActiveRoomSession({
+      roomCode,
+      name: appState.currentUser.name,
+      participantId: appState.currentUser.participantId
+    });
 
     render();
   });
 
-  socket.on("room_joined", ({ roomCode }) => {
+  socket.on("room_joined", ({ roomCode, participantId }) => {
     appState.screen = "room";
     appState.joinRoomCode = roomCode;
     appState.errorMessage = "";
     appState.successMessage = "";
-    appState.selectedVote = null;
+
+    if (participantId) {
+      appState.currentUser.participantId = participantId;
+    }
+
+    saveActiveRoomSession({
+      roomCode,
+      name: appState.currentUser.name,
+      participantId: appState.currentUser.participantId
+    });
 
     render();
   });
@@ -55,11 +87,17 @@ export function registerSocketEvents({
   socket.on("room_state", (room) => {
     appState.room = room;
 
-    const currentParticipant = room.participants.find(
-      (participant) => participant.socketId === socket.id
-    );
+    const currentParticipant =
+      room.participants.find(
+        (participant) =>
+          participant.participantId === appState.currentUser.participantId
+      ) ||
+      room.participants.find(
+        (participant) => participant.socketId === socket.id
+      );
 
     if (currentParticipant) {
+      appState.currentUser.socketId = currentParticipant.socketId;
       appState.currentUser.name = currentParticipant.name;
       appState.currentUser.isMaster = currentParticipant.isMaster;
 
@@ -72,25 +110,30 @@ export function registerSocketEvents({
   });
 
   socket.on("left_room", () => {
+    clearActiveRoomSession();
+
     appState.screen = "home";
     appState.room = null;
     appState.selectedVote = null;
-    appState.currentUser.isMaster = false;
-    appState.joinRoomCode = "";
     appState.errorMessage = "";
     appState.successMessage = "";
 
-    showToast("success", t("leftRoomSuccess"));
+    render();
   });
 
-  socket.on("error_message", (payload = {}) => {
-    const { code, message } = payload;
+  socket.on("error_message", ({ code }) => {
+    if (code === "ROOM_NOT_FOUND") {
+      clearActiveRoomSession();
+    }
 
-    const errorMessage = code
-      ? t(code)
-      : message || t("GENERIC_ERROR");
+    const message = t(code);
 
-    appState.errorMessage = "";
-    showToast("error", errorMessage);
+    appState.errorMessage = message;
+
+    if (showToast) {
+      showToast("error", message);
+    }
+
+    render();
   });
 }

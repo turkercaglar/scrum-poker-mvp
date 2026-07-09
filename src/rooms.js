@@ -18,23 +18,50 @@ function generateRoomCode(existingRooms) {
   return code;
 }
 
-function createParticipant(socketId, name) {
+function createParticipant(socketIdOrOptions, name) {
+  const options =
+    typeof socketIdOrOptions === "object"
+      ? socketIdOrOptions
+      : {
+          socketId: socketIdOrOptions,
+          participantId: socketIdOrOptions,
+          name
+        };
+
   return {
-    socketId,
-    name: name.trim(),
+    participantId: options.participantId || options.socketId,
+    socketId: options.socketId,
+    name: options.name.trim(),
     vote: null,
-    joinedAt: Date.now()
+    joinedAt: Date.now(),
+    disconnectedAt: null,
+    reconnectTimeoutId: null
   };
 }
 
-function createRoom(roomCode, masterSocketId, masterName) {
+function createRoom(roomCodeOrOptions, masterSocketId, masterName, masterParticipantId) {
+  const options =
+    typeof roomCodeOrOptions === "object"
+      ? roomCodeOrOptions
+      : {
+          roomCode: roomCodeOrOptions,
+          masterSocketId,
+          masterName,
+          masterParticipantId
+        };
+
+  const participant = createParticipant({
+    socketId: options.masterSocketId,
+    participantId: options.masterParticipantId || options.masterSocketId,
+    name: options.masterName
+  });
+
   return {
-    code: roomCode,
+    code: options.roomCode,
     topic: "",
-    masterSocketId,
-    participants: [
-      createParticipant(masterSocketId, masterName)
-    ],
+    masterSocketId: options.masterSocketId,
+    masterParticipantId: participant.participantId,
+    participants: [participant],
     votesRevealed: false,
     createdAt: Date.now(),
     updatedAt: Date.now()
