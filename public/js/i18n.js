@@ -120,6 +120,17 @@ export const translations = {
     transferMasterTitle: "Yönetici Devret",
     transferMasterConfirmButton: "Devret",
     transferMasterMessage: "{name} yeni Yönetici olsun mu?",
+    restoringRoomTitle: "Odaya yeniden bağlanılıyor",
+    restoringRoomDescription: "Oturumun geri yükleniyor, lütfen bekle.",
+    roomOverviewTitle: "Oda bilgileri",
+    roomCode: "Oda Kodu",
+    participants: "Katılımcılar",
+    voted: "Oy Veren",
+    status: "Durum",
+    revealed: "Açıklandı",
+    voting: "Oylama sürüyor",
+    inviteLink: "Davet Linki",
+    copyInviteLink: "Kopyala",
   },
 
   en: {
@@ -240,6 +251,17 @@ export const translations = {
     transferMasterTitle: "Transfer Admin",
     transferMasterConfirmButton: "Transfer",
     transferMasterMessage: "Should {name} become the new Admin?",
+    restoringRoomTitle: "Reconnecting to room",
+    restoringRoomDescription: "Your session is being restored, please wait.",
+    roomOverviewTitle: "Room details",
+    roomCode: "Room Code",
+    participants: "Participants",
+    voted: "Voted",
+    status: "Status",
+    revealed: "Revealed",
+    voting: "Voting",
+    inviteLink: "Invite Link",
+    copyInviteLink: "Copy",
   }
 };
 

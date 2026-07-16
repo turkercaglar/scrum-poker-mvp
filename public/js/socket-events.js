@@ -2,7 +2,7 @@ import {
   getActiveRoomSession,
   saveActiveRoomSession,
   clearActiveRoomSession
-} from "./utils.js";
+} from "./session.js";
 
 export function registerSocketEvents({
   socket,
@@ -21,25 +21,25 @@ export function registerSocketEvents({
       activeSession &&
       activeSession.roomCode &&
       activeSession.name &&
-      activeSession.participantId
+      appState.screen === "restoring"
     ) {
-      appState.currentUser.name = activeSession.name;
-      appState.currentUser.participantId = activeSession.participantId;
-
       socket.emit("join_room", {
         roomCode: activeSession.roomCode,
         name: activeSession.name,
         participantId: activeSession.participantId
       });
+
+      render();
+      return;
     }
 
     render();
   });
 
   socket.on("disconnect", () => {
-    appState.connectionStatus = "disconnected";
+   appState.connectionStatus = "disconnected";
     render();
-  });
+});
 
   socket.on("connect_error", () => {
     appState.connectionStatus = "disconnected";
@@ -111,13 +111,8 @@ export function registerSocketEvents({
 
   socket.on("left_room", () => {
     clearActiveRoomSession();
-
     appState.screen = "home";
     appState.room = null;
-    appState.selectedVote = null;
-    appState.errorMessage = "";
-    appState.successMessage = "";
-
     render();
   });
 

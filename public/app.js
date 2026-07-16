@@ -7,6 +7,8 @@
   - Ekran render edilir.
   - Kullanıcı aksiyonları socket event'lerine dönüştürülür.
 */
+import { getActiveRoomSession } from "./js/session.js";
+
 import {
   SUPPORTED_LANGUAGES,
   getInitialLanguage,
@@ -130,24 +132,27 @@ function bindLanguageSwitcherEvents() {
   Bu yapı sayesinde DOM'u parça parça ve dağınık şekilde değiştirmek yerine
   state'i güncelliyoruz ve render() fonksiyonu ekranı yeniden çiziyor.
 */
+const savedSession = getActiveRoomSession();
+
 const appState = {
-  screen: "home",
+  screen: savedSession ? "restoring" : "home",
   language: getInitialLanguage(),
   theme: getInitialTheme(),
   connectionStatus: "connecting",
   currentUser: {
     socketId: "",
-    participantId: getOrCreateParticipantId(),
-    name: "",
+    participantId: savedSession?.participantId || "",
+    name: savedSession?.name || "",
     isMaster: false
   },
   room: null,
   selectedVote: null,
-  joinRoomCode: getInitialRoomCodeFromUrl(),
+  joinRoomCode: savedSession?.roomCode || getInitialRoomCodeFromUrl(),
+  isRoomOverviewOpen: false,
   errorMessage: "",
   successMessage: "",
   toast: null,
-  modal: null,
+  modal: null
 };
 
 /*
@@ -523,6 +528,8 @@ function renderTopicPanel() {
 function renderRoomOverview() {
   return renderRoomOverviewComponent({
     room: appState.room,
+    isOpen: appState.isRoomOverviewOpen,
+    inviteLink: getInviteLink(appState.room.code),
     currentUser: appState.currentUser,
     inviteLink: getInviteLink(appState.room.code),
     t,
@@ -575,12 +582,41 @@ function renderConnectionCard() {
 function render() {
   applyTheme(appState.theme);
 
+  if (appState.screen === "restoring") {
+    app.innerHTML = renderRestoringScreen();
+    return;
+  }
+
   if (appState.screen === "room" && appState.room) {
     renderRoomScreen();
     return;
   }
 
   renderHomeScreen();
+}
+
+function renderRestoringScreen() {
+  return `
+    <main class="page-shell">
+      <header class="top-bar">
+        <div class="brand-mark">
+          <span class="brand-dot"></span>
+          <strong>Scrum Poker</strong>
+        </div>
+
+        <div class="top-actions">
+          ${renderThemeToggle()}
+          ${renderLanguageSwitcher()}
+        </div>
+      </header>
+
+      <section class="restore-screen card">
+        <div class="restore-loader"></div>
+        <h1>${t("restoringRoomTitle")}</h1>
+        <p>${t("restoringRoomDescription")}</p>
+      </section>
+    </main>
+  `;
 }
 
 /*
@@ -863,6 +899,32 @@ registerSocketEvents({
   render,
   t,
   showToast
+});
+
+document.addEventListener("click", async (event) => {
+  const copyInviteLinkButton = event.target.closest("#copyInviteLinkButton");
+
+  if (copyInviteLinkButton) {
+    const inviteLink = copyInviteLinkButton.dataset.inviteLink;
+
+    if (inviteLink) {
+      await navigator.clipboard.writeText(inviteLink);
+      showToast("success", t("inviteLinkCopied"));
+    }
+
+    return;
+  }
+
+  const roomOverviewToggleButton = event.target.closest(
+    "#roomOverviewToggleButton"
+  );
+
+  if (!roomOverviewToggleButton) {
+    return;
+  }
+
+  appState.isRoomOverviewOpen = !appState.isRoomOverviewOpen;
+  render();
 });
 
 /*

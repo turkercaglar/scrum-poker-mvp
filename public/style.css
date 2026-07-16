@@ -3657,3 +3657,448 @@ html[data-theme="dark"] .topic-form #updateTopicButton:hover:not(:disabled) {
     linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
   border-color: rgba(147, 197, 253, 0.48);
 }
+
+/* Restore / reconnect screen */
+.restore-screen {
+  width: min(560px, 100%);
+  margin: 120px auto 0;
+  padding: 40px 32px;
+  text-align: center;
+  border-radius: 28px;
+}
+
+.restore-screen h1 {
+  margin: 18px 0 10px;
+  font-size: 28px;
+}
+
+.restore-screen p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.restore-loader {
+  width: 46px;
+  height: 46px;
+  margin: 0 auto;
+  border-radius: 999px;
+  border: 4px solid rgba(37, 99, 235, 0.18);
+  border-top-color: #2563eb;
+  animation: restoreSpin 0.9s linear infinite;
+}
+
+html[data-theme="dark"] .restore-loader {
+  border-color: rgba(96, 165, 250, 0.2);
+  border-top-color: #60a5fa;
+}
+
+@keyframes restoreSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+/* =========================
+   Final - Collapsible Room Overview
+========================= */
+
+.room-overview-panel {
+  overflow: hidden;
+}
+
+.room-overview-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.room-overview-toggle span:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.room-overview-toggle strong {
+  font-size: 18px;
+  color: var(--text-main);
+}
+
+.room-overview-toggle-icon {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-size: 22px;
+  font-weight: 800;
+  color: #2563eb;
+  background: rgba(37, 99, 235, 0.10);
+  border: 1px solid rgba(37, 99, 235, 0.16);
+}
+
+.room-overview-content {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.overview-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(248, 250, 252, 0.78);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+}
+
+.overview-item span {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.overview-item strong {
+  color: var(--text-main);
+  font-size: 14px;
+  font-weight: 850;
+}
+
+.room-code-inline {
+  letter-spacing: 0.12em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.invite-box {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: rgba(37, 99, 235, 0.08);
+  border: 1px solid rgba(37, 99, 235, 0.14);
+}
+
+.invite-box span {
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.invite-box code {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-main);
+  font-size: 12px;
+}
+
+/* Dark mode */
+html[data-theme="dark"] .room-overview-toggle-icon {
+  color: #93c5fd;
+  background: rgba(96, 165, 250, 0.14);
+  border-color: rgba(96, 165, 250, 0.22);
+}
+
+html[data-theme="dark"] .overview-item {
+  background: rgba(15, 23, 42, 0.58);
+  border-color: rgba(148, 163, 184, 0.18);
+}
+
+html[data-theme="dark"] .invite-box {
+  background: rgba(96, 165, 250, 0.10);
+  border-color: rgba(96, 165, 250, 0.18);
+}
+
+/* Final - Room overview compact header fix */
+.room-overview-toggle {
+  min-height: 48px;
+}
+
+.room-overview-toggle .eyebrow {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+
+.room-overview-toggle strong {
+  line-height: 1.15;
+}
+
+.room-overview-panel.is-collapsed {
+  padding-bottom: 18px;
+}
+
+.room-overview-panel.is-open {
+  padding-bottom: 22px;
+}
+
+/* =========================
+   Final - Room Overview Hover & Invite Copy
+========================= */
+
+.room-overview-toggle,
+.room-overview-toggle:hover,
+.room-overview-toggle:focus,
+.room-overview-toggle:active {
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+.room-overview-toggle {
+  border-radius: 18px;
+}
+
+.room-overview-toggle-icon {
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+/* Sadece + / - butonu parlasın */
+.room-overview-toggle:hover .room-overview-toggle-icon {
+  color: #2563eb;
+  background: rgba(37, 99, 235, 0.12);
+  border-color: rgba(37, 99, 235, 0.22);
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.14);
+  transform: translateY(-1px);
+}
+
+html[data-theme="dark"] .room-overview-toggle:hover .room-overview-toggle-icon {
+  color: #bfdbfe;
+  background: rgba(96, 165, 250, 0.16);
+  border-color: rgba(96, 165, 250, 0.28);
+  box-shadow: 0 10px 24px rgba(96, 165, 250, 0.16);
+}
+
+.invite-link-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.invite-link-row code {
+  flex: 1;
+  min-width: 0;
+}
+
+.copy-invite-button {
+  flex: 0 0 auto;
+  border: 0;
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-weight: 850;
+  font-size: 12px;
+  color: #1d4ed8;
+  background: rgba(37, 99, 235, 0.12);
+  border: 1px solid rgba(37, 99, 235, 0.18);
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.copy-invite-button:hover {
+  background: rgba(37, 99, 235, 0.18);
+  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.12);
+  transform: translateY(-1px);
+}
+
+html[data-theme="dark"] .copy-invite-button {
+  color: #bfdbfe;
+  background: rgba(96, 165, 250, 0.14);
+  border-color: rgba(96, 165, 250, 0.22);
+}
+
+html[data-theme="dark"] .copy-invite-button:hover {
+  background: rgba(96, 165, 250, 0.2);
+  box-shadow: 0 10px 22px rgba(96, 165, 250, 0.14);
+}
+
+/* =========================
+   Final - Room Overview Header & Copy Button
+========================= */
+
+.room-overview-toggle,
+.room-overview-toggle:hover,
+.room-overview-toggle:focus,
+.room-overview-toggle:active {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0;
+  border: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: none !important;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.room-overview-toggle strong {
+  font-size: 20px;
+  line-height: 1.1;
+  color: var(--text-main);
+}
+
+.room-overview-toggle-icon {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-size: 22px;
+  font-weight: 800;
+  color: #2563eb;
+  background: rgba(37, 99, 235, 0.08);
+  border: 1px solid rgba(37, 99, 235, 0.16);
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.room-overview-toggle:hover .room-overview-toggle-icon {
+  color: #1d4ed8;
+  background: rgba(37, 99, 235, 0.12);
+  border-color: rgba(37, 99, 235, 0.22);
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.14);
+  transform: translateY(-1px);
+}
+
+.invite-link-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.invite-link-row code {
+  flex: 1;
+  min-width: 0;
+}
+
+.copy-invite-button {
+  flex: 0 0 auto;
+  border-radius: 12px;
+  padding: 9px 12px;
+  font-weight: 850;
+  font-size: 12px;
+  color: #1d4ed8;
+  background: rgba(37, 99, 235, 0.10);
+  border: 1px solid rgba(37, 99, 235, 0.18);
+  cursor: pointer;
+}
+
+.copy-invite-button:hover {
+  background: rgba(37, 99, 235, 0.16);
+  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.12);
+}
+
+html[data-theme="dark"] .room-overview-toggle-icon {
+  color: #93c5fd;
+  background: rgba(96, 165, 250, 0.14);
+  border-color: rgba(96, 165, 250, 0.22);
+}
+
+html[data-theme="dark"] .room-overview-toggle:hover .room-overview-toggle-icon {
+  color: #bfdbfe;
+  background: rgba(96, 165, 250, 0.18);
+  border-color: rgba(96, 165, 250, 0.30);
+  box-shadow: 0 10px 24px rgba(96, 165, 250, 0.16);
+}
+
+html[data-theme="dark"] .copy-invite-button {
+  color: #bfdbfe;
+  background: rgba(96, 165, 250, 0.14);
+  border-color: rgba(96, 165, 250, 0.22);
+}
+
+html[data-theme="dark"] .copy-invite-button:hover {
+  background: rgba(96, 165, 250, 0.20);
+}
+
+/* =========================
+   Final - Invite Link Input Fix
+========================= */
+
+.invite-link-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.invite-link-input {
+  min-width: 0;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(37, 99, 235, 0.18);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 700;
+  outline: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.copy-invite-button {
+  height: 40px;
+  white-space: nowrap;
+  border-radius: 12px;
+  padding: 0 14px;
+  font-weight: 850;
+  font-size: 12px;
+  color: #1d4ed8;
+  background: rgba(37, 99, 235, 0.10);
+  border: 1px solid rgba(37, 99, 235, 0.18);
+  cursor: pointer;
+}
+
+.copy-invite-button:hover {
+  background: rgba(37, 99, 235, 0.16);
+  box-shadow: 0 10px 22px rgba(37, 99, 235, 0.12);
+}
+
+html[data-theme="dark"] .invite-link-input {
+  background: rgba(15, 23, 42, 0.72);
+  color: #e5e7eb;
+  border-color: rgba(96, 165, 250, 0.22);
+}
+
+html[data-theme="dark"] .copy-invite-button {
+  color: #bfdbfe;
+  background: rgba(96, 165, 250, 0.14);
+  border-color: rgba(96, 165, 250, 0.22);
+}
+
+html[data-theme="dark"] .copy-invite-button:hover {
+  background: rgba(96, 165, 250, 0.20);
+}

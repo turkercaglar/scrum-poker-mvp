@@ -264,92 +264,86 @@ export function renderTopicPanelComponent({
 
 export function renderRoomOverviewComponent({
   room,
-  currentUser,
+  isOpen,
   inviteLink,
   t,
   escapeHtml
 }) {
-  const participantCount = room?.participants?.length || 0;
-  const votedCount = room?.voteProgress?.votedCount || 0;
-  const totalCount = room?.voteProgress?.totalCount || 0;
+  if (!room) {
+    return "";
+  }
 
-  const votePercentage =
-    totalCount > 0
-      ? Math.round((votedCount / totalCount) * 100)
-      : 0;
+  const toggleIcon = isOpen ? "−" : "+";
+  const votedCount = room.voteProgress?.votedCount || 0;
+  const totalCount = room.voteProgress?.totalCount || room.participants.length;
 
   return `
-    <section class="side-panel">
-      <div class="panel-heading">
-        <h3>${t("roomOverview")}</h3>
-      </div>
+    <section class="side-panel room-overview-panel ${
+      isOpen ? "is-open" : "is-collapsed"
+    }">
+      <button
+        id="roomOverviewToggleButton"
+        class="room-overview-toggle"
+        type="button"
+        aria-expanded="${isOpen ? "true" : "false"}"
+      >
+        <strong>${t("roomOverviewTitle")}</strong>
+
+        <span class="room-overview-toggle-icon">${toggleIcon}</span>
+      </button>
 
       ${
-        currentUser.isMaster
+        isOpen
           ? `
-            <div class="invite-box">
-              <label for="inviteLinkInput">${t("inviteLink")}</label>
+            <div class="room-overview-content">
+              <div class="overview-item">
+                <span>${t("roomCode")}</span>
+                <strong class="room-code-inline">${escapeHtml(room.code)}</strong>
+              </div>
 
-              <div class="invite-row">
-                <input
-                  id="inviteLinkInput"
-                  type="text"
-                  value="${escapeHtml(inviteLink)}"
-                  readonly
-                />
+              <div class="overview-item">
+                <span>${t("participants")}</span>
+                <strong>${room.participants.length}</strong>
+              </div>
 
-                <button
-                  id="copyInviteLinkButton"
-                  type="button"
-                >
-                  ${t("copy")}
-                </button>
+              <div class="overview-item">
+                <span>${t("voted")}</span>
+                <strong>${votedCount}/${totalCount}</strong>
+              </div>
+
+              <div class="overview-item">
+                <span>${t("status")}</span>
+                <strong>
+                  ${room.votesRevealed ? t("revealed") : t("voting")}
+                </strong>
+              </div>
+
+              <div class="invite-box">
+                <span>${t("inviteLink")}</span>
+
+                <div class="invite-link-row">
+                  <input
+                    class="invite-link-input"
+                    type="text"
+                    value="${escapeHtml(inviteLink)}"
+                    readonly
+                    aria-label="${t("inviteLink")}"
+                  />
+
+                  <button
+                    id="copyInviteLinkButton"
+                    class="copy-invite-button"
+                    type="button"
+                    data-invite-link="${escapeHtml(inviteLink)}"
+                  >
+                    ${t("copyInviteLink")}
+                  </button>
+                </div>
               </div>
             </div>
           `
           : ""
       }
-
-      <div class="room-meta">
-        <div>
-          <span>${t("participantCount")}</span>
-          <strong>${participantCount}</strong>
-        </div>
-
-        <div>
-          <span>${t("voteProgress")}</span>
-          <strong>${votedCount} / ${totalCount}</strong>
-        </div>
-      </div>
-
-      <div class="progress-card">
-        <div class="progress-header">
-          <span>${t("votesCompleted")}</span>
-          <strong>${votePercentage}%</strong>
-        </div>
-
-        <div class="progress-track">
-          <div
-            class="progress-fill"
-            style="width: ${votePercentage}%"
-          ></div>
-        </div>
-
-        <div class="round-status">
-          <span>${t("roundStatus")}</span>
-          <strong>
-            ${
-              room.votesRevealed
-                ? t("roundRevealed")
-                : t("roundOpen")
-            }
-          </strong>
-        </div>
-      </div>
-
-      <div class="info-box">
-        ${t("voteHiddenInfo")}
-      </div>
     </section>
   `;
 }
@@ -380,10 +374,8 @@ export function renderTeamPanelComponent({
 }
 
 export function renderRoomHeaderComponent({
-  room,
   currentUser,
-  t,
-  escapeHtml
+  t
 }) {
   const roleLabel = currentUser.isMaster
     ? t("scrumMaster")
@@ -394,17 +386,6 @@ export function renderRoomHeaderComponent({
       <span class="eyebrow">${t("sessionBoard")}</span>
       <h1>${t("appTitle")}</h1>
       <p>${roleLabel}</p>
-    </div>
-
-    <div class="room-banner">
-      <div>
-        <span>${t("roomCode")}</span>
-        <strong>${escapeHtml(room.code)}</strong>
-      </div>
-
-      <span class="role-badge">
-        ${roleLabel}
-      </span>
     </div>
   `;
 }
