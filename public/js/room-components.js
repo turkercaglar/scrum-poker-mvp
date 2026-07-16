@@ -1,6 +1,7 @@
 export function renderVoteSummaryComponent({
   room,
   votingCards,
+  aiRecommendedCard = "",
   t,
   escapeHtml
 }) {
@@ -32,9 +33,12 @@ export function renderVoteSummaryComponent({
               : 0;
 
           const isLeading = count > 0 && count === maxVoteCount;
+          const isAiRecommendedCard = aiRecommendedCard === card;
 
           return `
-            <div class="vote-summary-row ${isLeading ? "is-leading" : ""}">
+            <div class="vote-summary-row ${isLeading ? "is-leading" : ""} ${
+              isAiRecommendedCard ? "is-ai-recommended" : ""
+            }">
               <span class="vote-summary-label">
                 ${escapeHtml(card)}
               </span>
@@ -49,6 +53,13 @@ export function renderVoteSummaryComponent({
               <span class="vote-summary-count">
                 ${count}
               </span>
+
+              ${
+                isAiRecommendedCard
+                  ? `<span class="ai-vote-badge">${t("aiRecommendedBadge")}</span>`
+                  : ""
+              }
+
             </div>
           `;
         }).join("")}

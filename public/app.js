@@ -148,11 +148,18 @@ const appState = {
   room: null,
   selectedVote: null,
   joinRoomCode: savedSession?.roomCode || getInitialRoomCodeFromUrl(),
-  isRoomOverviewOpen: false,
   errorMessage: "",
   successMessage: "",
   toast: null,
-  modal: null
+  modal: null,
+  isRoomOverviewOpen: false,
+
+  aiEstimate: {
+    status: "idle",
+    requestedTopic: "",
+    result: null,
+    error: ""
+  }
 };
 
 /*
@@ -346,6 +353,209 @@ function renderHomeScreen() {
   bindModalEvents();
 }
 
+function getRoomTopic() {
+  return String(
+    appState.room?.topic ||
+      appState.room?.currentTopic ||
+      appState.room?.estimationTopic ||
+      ""
+  ).trim();
+}
+
+function resetAiEstimateState() {
+  appState.aiEstimate = {
+    status: "idle",
+    requestedTopic: "",
+    result: null,
+    error: ""
+  };
+}
+
+async function requestAiEstimateIfNeeded() {
+  const topic = getRoomTopic();
+
+  if (!appState.room || !appState.room.votesRevealed) {
+    if (appState.aiEstimate.status !== "idle") {
+      resetAiEstimateState();
+    }
+
+    return;
+  }
+
+  if (!topic) {
+    return;
+  }
+
+  if (
+    appState.aiEstimate.status === "loading" &&
+    appState.aiEstimate.requestedTopic === topic
+  ) {
+    return;
+  }
+
+  if (
+    appState.aiEstimate.status === "success" &&
+    appState.aiEstimate.requestedTopic === topic
+  ) {
+    return;
+  }
+
+  appState.aiEstimate = {
+    status: "loading",
+    requestedTopic: topic,
+    result: null,
+    error: ""
+  };
+
+  render();
+
+  try {
+    const response = await fetch("/api/estimate-topic", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        topic,
+        roomCode: appState.room.code
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.ok) {
+      throw new Error(data.error || "AI tahmini alınamadı.");
+    }
+
+    appState.aiEstimate = {
+      status: "success",
+      requestedTopic: topic,
+      result: data,
+      error: ""
+    };
+
+    render();
+  } catch (error) {
+    appState.aiEstimate = {
+      status: "error",
+      requestedTopic: topic,
+      result: null,
+      error:
+        error instanceof Error
+          ? error.message
+          : "AI tahmini alınırken hata oluştu."
+    };
+
+    render();
+  }
+}
+
+function renderAiEstimatePanel() {
+  if (!appState.room?.votesRevealed) {
+    return "";
+  }
+
+  const topic = getRoomTopic();
+
+  if (!topic) {
+    return "";
+  }
+
+  if (appState.aiEstimate.status === "loading") {
+    return `
+      <section class="ai-estimate-panel is-loading">
+        <div class="ai-estimate-header">
+          <span class="ai-estimate-icon">✨</span>
+          <div>
+            <span class="eyebrow">${t("aiEstimateEyebrow")}</span>
+            <h3>${t("aiEstimateLoadingTitle")}</h3>
+          </div>
+        </div>
+
+        <p>${t("aiEstimateLoadingDescription")}</p>
+      </section>
+    `;
+  }
+
+  if (appState.aiEstimate.status === "error") {
+    return `
+      <section class="ai-estimate-panel is-error">
+        <div class="ai-estimate-header">
+          <span class="ai-estimate-icon">!</span>
+          <div>
+            <span class="eyebrow">${t("aiEstimateEyebrow")}</span>
+            <h3>${t("aiEstimateErrorTitle")}</h3>
+          </div>
+        </div>
+
+        <p>${escapeHtml(appState.aiEstimate.error)}</p>
+      </section>
+    `;
+  }
+
+  if (
+    appState.aiEstimate.status !== "success" ||
+    !appState.aiEstimate.result
+  ) {
+    return "";
+  }
+
+  const result = appState.aiEstimate.result;
+  const similarTopics = Array.isArray(result.similarTopics)
+    ? result.similarTopics
+    : [];
+
+  return `
+    <section class="ai-estimate-panel is-success">
+      <div class="ai-estimate-header">
+        <span class="ai-estimate-icon">✨</span>
+
+        <div>
+          <span class="eyebrow">${t("aiEstimateEyebrow")}</span>
+          <h3>${t("aiEstimateTitle")}</h3>
+        </div>
+
+        <strong class="ai-estimate-card">
+          ${escapeHtml(result.recommendedCard)}
+        </strong>
+      </div>
+
+      <p class="ai-estimate-reason">
+        ${escapeHtml(result.reason || t("aiEstimateDefaultReason"))}
+      </p>
+
+      <div class="ai-estimate-meta">
+        <span>
+          ${t("aiEstimateConfidence")}: 
+          <strong>${escapeHtml(result.confidence || "medium")}</strong>
+        </span>
+
+        <span>
+          ${t("aiEstimateAnalyzedCount")}: 
+          <strong>${result.analyzedItemCount || 0}</strong>
+        </span>
+      </div>
+
+      ${
+        similarTopics.length
+          ? `
+            <div class="ai-similar-topics">
+              <strong>${t("aiEstimateSimilarTopics")}</strong>
+
+              <ul>
+                ${similarTopics
+                  .slice(0, 3)
+                  .map((item) => `<li>${escapeHtml(item)}</li>`)
+                  .join("")}
+              </ul>
+            </div>
+          `
+          : ""
+      }
+    </section>
+  `;
+}
+
 /*
   Oda ekranını çizer.
   Burada oda kodu, rol bilgisi, katılımcılar ve oylama kartları gösterilir.
@@ -405,6 +615,7 @@ function renderRoomScreen() {
                 ${renderVotingStatus()}
 
                 ${renderVoteSummary()}
+                ${renderAiEstimatePanel()}
               </div>
 
             </section>
@@ -482,6 +693,10 @@ bindThemeToggleEvents();
 bindToastEvents();
 bindModalEvents();
 
+setTimeout(() => {
+  requestAiEstimateIfNeeded();
+}, 0);
+
 }
 
 
@@ -493,6 +708,10 @@ function renderVoteSummary() {
   return renderVoteSummaryComponent({
     room: appState.room,
     votingCards: VOTING_CARDS,
+    aiRecommendedCard:
+      appState.aiEstimate.status === "success"
+        ? appState.aiEstimate.result?.recommendedCard
+        : "",
     t,
     escapeHtml
   });

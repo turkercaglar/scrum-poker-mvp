@@ -131,6 +131,16 @@ export const translations = {
     voting: "Oylama sürüyor",
     inviteLink: "Davet Linki",
     copyInviteLink: "Kopyala",
+    aiEstimateEyebrow: "AI Destekli Tahmin",
+    aiEstimateTitle: "AI Önerisi",
+    aiEstimateLoadingTitle: "AI geçmiş backlog’u inceliyor",
+    aiEstimateLoadingDescription: "Son 18 ayda eforlanmış benzer işler analiz ediliyor.",
+    aiEstimateErrorTitle: "AI tahmini alınamadı",
+    aiEstimateDefaultReason: "AI geçmiş backlog verilerine göre bu kartı önerdi.",
+    aiEstimateConfidence: "Güven",
+    aiEstimateAnalyzedCount: "İncelenen iş",
+    aiEstimateSimilarTopics: "Benzer geçmiş işler",
+    aiRecommendedBadge: "✨ AI Önerisi",
   },
 
   en: {
@@ -262,6 +272,16 @@ export const translations = {
     voting: "Voting",
     inviteLink: "Invite Link",
     copyInviteLink: "Copy",
+    aiEstimateEyebrow: "AI-assisted estimate",
+    aiEstimateTitle: "AI Recommendation",
+    aiEstimateLoadingTitle: "AI is checking backlog history",
+    aiEstimateLoadingDescription: "Similar estimated work items from the last 18 months are being analyzed.",
+    aiEstimateErrorTitle: "AI estimate could not be loaded",
+    aiEstimateDefaultReason: "AI recommended this card based on backlog history.",
+    aiEstimateConfidence: "Confidence",
+    aiEstimateAnalyzedCount: "Analyzed items",
+    aiEstimateSimilarTopics: "Similar historical topics",
+    aiRecommendedBadge: "✨ AI Pick",
   }
 };
 

@@ -4102,3 +4102,187 @@ html[data-theme="dark"] .copy-invite-button {
 html[data-theme="dark"] .copy-invite-button:hover {
   background: rgba(96, 165, 250, 0.20);
 }
+
+/* =========================
+   Final - AI Estimate Panel
+========================= */
+
+.ai-estimate-panel {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+  padding: 18px;
+  border-radius: 22px;
+  border: 1px solid rgba(37, 99, 235, 0.18);
+  background:
+    radial-gradient(circle at 12% 10%, rgba(37, 99, 235, 0.14), transparent 30%),
+    linear-gradient(135deg, rgba(239, 246, 255, 0.92), rgba(240, 253, 244, 0.72));
+  box-shadow: 0 18px 40px rgba(37, 99, 235, 0.10);
+}
+
+.ai-estimate-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ai-estimate-header h3 {
+  margin: 0;
+  color: var(--text-main);
+  font-size: 20px;
+  line-height: 1.1;
+}
+
+.ai-estimate-icon {
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: #1d4ed8;
+  background: rgba(37, 99, 235, 0.12);
+  border: 1px solid rgba(37, 99, 235, 0.20);
+  font-size: 18px;
+}
+
+.ai-estimate-card {
+  margin-left: auto;
+  min-width: 58px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #2563eb, #22c55e);
+  font-size: 22px;
+  font-weight: 950;
+  box-shadow: 0 16px 32px rgba(37, 99, 235, 0.22);
+}
+
+.ai-estimate-reason {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.ai-estimate-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.ai-estimate-meta span {
+  padding: 8px 10px;
+  border-radius: 999px;
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.ai-similar-topics {
+  display: grid;
+  gap: 8px;
+}
+
+.ai-similar-topics strong {
+  color: var(--text-main);
+  font-size: 13px;
+}
+
+.ai-similar-topics ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.ai-estimate-panel.is-loading {
+  border-color: rgba(59, 130, 246, 0.22);
+}
+
+.ai-estimate-panel.is-error {
+  border-color: rgba(239, 68, 68, 0.25);
+  background:
+    radial-gradient(circle at 12% 10%, rgba(239, 68, 68, 0.12), transparent 30%),
+    rgba(254, 242, 242, 0.88);
+}
+
+.ai-estimate-panel.is-error .ai-estimate-icon {
+  color: #dc2626;
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.22);
+}
+
+html[data-theme="dark"] .ai-estimate-panel {
+  border-color: rgba(96, 165, 250, 0.22);
+  background:
+    radial-gradient(circle at 12% 10%, rgba(96, 165, 250, 0.16), transparent 30%),
+    linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(20, 83, 45, 0.28));
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+}
+
+html[data-theme="dark"] .ai-estimate-icon {
+  color: #bfdbfe;
+  background: rgba(96, 165, 250, 0.14);
+  border-color: rgba(96, 165, 250, 0.24);
+}
+
+html[data-theme="dark"] .ai-estimate-meta span {
+  background: rgba(15, 23, 42, 0.62);
+  border-color: rgba(148, 163, 184, 0.18);
+}
+
+html[data-theme="dark"] .ai-estimate-panel.is-error {
+  border-color: rgba(248, 113, 113, 0.26);
+  background:
+    radial-gradient(circle at 12% 10%, rgba(248, 113, 113, 0.16), transparent 30%),
+    rgba(69, 10, 10, 0.38);
+}
+
+/* =========================
+   Final - AI Vote Summary Badge
+========================= */
+
+.vote-summary-row.is-ai-recommended {
+  border-color: rgba(37, 99, 235, 0.28) !important;
+  background:
+    radial-gradient(circle at 12% 50%, rgba(37, 99, 235, 0.12), transparent 34%),
+    rgba(239, 246, 255, 0.82) !important;
+  box-shadow: 0 14px 30px rgba(37, 99, 235, 0.10);
+}
+
+.ai-vote-badge {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: #1d4ed8;
+  background: rgba(37, 99, 235, 0.12);
+  border: 1px solid rgba(37, 99, 235, 0.18);
+  font-size: 12px;
+  font-weight: 850;
+  white-space: nowrap;
+}
+
+html[data-theme="dark"] .vote-summary-row.is-ai-recommended {
+  border-color: rgba(96, 165, 250, 0.32) !important;
+  background:
+    radial-gradient(circle at 12% 50%, rgba(96, 165, 250, 0.16), transparent 34%),
+    rgba(15, 23, 42, 0.72) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.24);
+}
+
+html[data-theme="dark"] .ai-vote-badge {
+  color: #bfdbfe;
+  background: rgba(96, 165, 250, 0.14);
+  border-color: rgba(96, 165, 250, 0.24);
+}
