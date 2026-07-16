@@ -133,6 +133,7 @@ function bindLanguageSwitcherEvents() {
   state'i güncelliyoruz ve render() fonksiyonu ekranı yeniden çiziyor.
 */
 const savedSession = getActiveRoomSession();
+const initialInviteRoomCode = savedSession ? "" : getInitialRoomCodeFromUrl();
 
 const appState = {
   screen: savedSession ? "restoring" : "home",
@@ -147,7 +148,8 @@ const appState = {
   },
   room: null,
   selectedVote: null,
-  joinRoomCode: savedSession?.roomCode || getInitialRoomCodeFromUrl(),
+  joinRoomCode: savedSession?.roomCode || initialInviteRoomCode,
+  inviteRoomCode: initialInviteRoomCode,
   errorMessage: "",
   successMessage: "",
   toast: null,
@@ -286,66 +288,102 @@ function renderHomeScreen() {
             : ""
         }
 
-        <div class="home-card-section">
-          <div class="home-card-heading">
-            <h2>${t("createRoom")}</h2>
-            <p>${t("createRoomHelp")}</p>
-          </div>
 
-          <div class="form-group">
-            <label for="nameInput">${t("yourName")}</label>
+        ${
+          isInviteMode()
+            ? ""
+            : `
+              <div class="home-card-section">
+                <div class="home-card-heading">
+                  <h2>${t("createRoom")}</h2>
+                  <p>${t("createRoomHelp")}</p>
+                </div>
 
-            <input
-              id="nameInput"
-              type="text"
-              maxlength="24"
-              placeholder="${t("namePlaceholder")}"
-              value="${escapeHtml(appState.currentUser.name || "")}"
-            />
-          </div>
+                <div class="form-group">
+                  <label for="nameInput">${t("yourName")}</label>
 
-          <button id="createRoomButton" class="primary-action" type="button">
-            ${t("createRoom")}
-          </button>
-        </div>
+                  <input
+                    id="nameInput"
+                    type="text"
+                    maxlength="24"
+                    placeholder="${t("namePlaceholder")}"
+                    value="${escapeHtml(appState.currentUser.name || "")}"
+                  />
+                </div>
 
-        <div class="divider">
-          ${t("or")}
-        </div>
+                  <button id="createRoomButton" class="primary-action" type="button">
+                  ${t("createRoom")}
+                </button>
+              </div>
 
-        <div class="home-card-section">
-          <div class="home-card-heading">
-            <h2>${t("joinRoom")}</h2>
-            <p>${t("joinRoomHelp")}</p>
-          </div>
+              <div class="divider">
+                ${t("or")}
+              </div>
+           `
+        }
+            
 
-          <div class="form-group">
-            <label for="roomCodeInput">${t("roomCode")}</label>
 
-            <input
-              id="roomCodeInput"
-              type="text"
-              maxlength="6"
-              placeholder="${t("roomCodePlaceholder")}"
-              value="${escapeHtml(appState.joinRoomCode)}"
-            />
-          </div>
+                <div class="home-card-section">
+                  ${renderInviteModeNotice()}
 
-          <button id="joinRoomButton" class="join-button secondary-action" type="button">
-            ${t("joinRoom")}
-          </button>
-        </div>
-      </section>
-    </section>
+                  <div class="home-card-heading">
+                    <h2>${t("joinRoom")}</h2>
+                    <p>${t("joinRoomHelp")}</p>
+                </div>
 
-    ${IS_DEVELOPMENT ? renderConnectionCard() : ""}
-  `;
+                ${
+                  isInviteMode()
+                      ? `
+                        <div class="form-group">
+                          <label for="nameInput">${t("yourName")}</label>
+
+                          <input
+                            id="nameInput"
+                            type="text"
+                            maxlength="24"
+                            placeholder="${t("namePlaceholder")}"
+                            value="${escapeHtml(appState.currentUser.name || "")}"
+                          />
+                        </div>
+                      `
+                      : ""
+                  }
+
+                <div class="form-group">
+                  <label for="roomCodeInput">${t("roomCode")}</label>
+
+                  <input
+                    id="roomCodeInput"
+                    type="text"
+                    maxlength="6"
+                    placeholder="${t("roomCodePlaceholder")}"
+                    value="${escapeHtml(appState.joinRoomCode)}"
+                    ${isInviteMode() ? "readonly" : ""}
+                  />
+                </div>
+
+                <button id="joinRoomButton" class="join-button secondary-action" type="button">
+                  ${t("joinRoom")}
+                </button>
+              </div>
+            </section>
+          </section>
+          
+
+          ${IS_DEVELOPMENT ? renderConnectionCard() : ""}
+        `;
 
   const createRoomButton = document.getElementById("createRoomButton");
   const joinRoomButton = document.getElementById("joinRoomButton");
 
-  createRoomButton.addEventListener("click", handleCreateRoom);
-  joinRoomButton.addEventListener("click", handleJoinRoom);
+  if (createRoomButton) {
+    createRoomButton.addEventListener("click", handleCreateRoom);
+  }
+
+  if (joinRoomButton) {
+    joinRoomButton.addEventListener("click", handleJoinRoom);
+  }
 
   bindLanguageSwitcherEvents();
   bindThemeToggleEvents();
@@ -556,6 +594,37 @@ function renderAiEstimatePanel() {
   `;
 }
 
+function isInviteMode() {
+  return Boolean(appState.inviteRoomCode);
+}
+
+function clearInviteModeUrl() {
+  appState.inviteRoomCode = "";
+  appState.joinRoomCode = "";
+
+  window.history.replaceState({}, "", window.location.pathname);
+}
+
+function renderInviteModeNotice() {
+  if (!isInviteMode()) {
+    return "";
+  }
+
+  return `
+    <div class="invite-mode-notice">
+      <div>
+        <span class="eyebrow">${t("inviteModeEyebrow")}</span>
+        <strong>${t("inviteModeTitle")}</strong>
+        <p>${t("inviteModeDescription")}</p>
+      </div>
+
+      <span class="invite-room-code">
+        ${escapeHtml(appState.inviteRoomCode)}
+      </span>
+    </div>
+  `;
+}
+
 /*
   Oda ekranını çizer.
   Burada oda kodu, rol bilgisi, katılımcılar ve oylama kartları gösterilir.
@@ -739,9 +808,10 @@ function renderVotingStatus() {
 function renderTopicPanel() {
   return renderTopicPanelComponent({
     room: appState.room,
+    isMaster: appState.currentUser.isMaster,
     t,
     escapeHtml
-  });
+  })
 }
 
 function renderRoomOverview() {
@@ -982,6 +1052,12 @@ function handleResetVotes() {
   Gerçek yetki kontrolü server tarafında update_topic event'i içinde yapılır.
 */
 function handleUpdateTopic() {
+  if (!appState.currentUser.isMaster) {
+    appState.errorMessage = t("topicOnlyMasterCanUpdate");
+    render();
+    return;
+  }
+
   if (!appState.room) {
     appState.errorMessage = t("errorActiveRoomNotFound");
     render();

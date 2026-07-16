@@ -4286,3 +4286,82 @@ html[data-theme="dark"] .ai-vote-badge {
   background: rgba(96, 165, 250, 0.14);
   border-color: rgba(96, 165, 250, 0.24);
 }
+
+/* =========================
+   Final - Invite Mode
+========================= */
+
+.invite-mode-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+  padding: 16px;
+  border-radius: 20px;
+  border: 1px solid rgba(37, 99, 235, 0.18);
+  background:
+    radial-gradient(circle at 12% 10%, rgba(37, 99, 235, 0.12), transparent 30%),
+    rgba(239, 246, 255, 0.82);
+}
+
+.invite-mode-notice strong {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-main);
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.invite-mode-notice p {
+  margin: 6px 0 0;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.invite-room-code {
+  flex: 0 0 auto;
+  padding: 10px 12px;
+  border-radius: 14px;
+  color: #1d4ed8;
+  background: rgba(37, 99, 235, 0.12);
+  border: 1px solid rgba(37, 99, 235, 0.18);
+  font-size: 13px;
+  font-weight: 950;
+  letter-spacing: 0.16em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+html[data-theme="dark"] .invite-mode-notice {
+  border-color: rgba(96, 165, 250, 0.22);
+  background:
+    radial-gradient(circle at 12% 10%, rgba(96, 165, 250, 0.14), transparent 30%),
+    rgba(15, 23, 42, 0.72);
+}
+
+html[data-theme="dark"] .invite-room-code {
+  color: #bfdbfe;
+  background: rgba(96, 165, 250, 0.14);
+  border-color: rgba(96, 165, 250, 0.24);
+}
+
+/* =========================
+   Final - Topic Readonly Note
+========================= */
+
+.topic-readonly-note {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  color: var(--text-muted);
+  background: rgba(148, 163, 184, 0.10);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  font-size: 14px;
+  font-weight: 750;
+}
+
+html[data-theme="dark"] .topic-readonly-note {
+  background: rgba(15, 23, 42, 0.56);
+  border-color: rgba(148, 163, 184, 0.18);
+}

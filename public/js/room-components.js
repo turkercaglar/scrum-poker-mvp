@@ -234,6 +234,7 @@ export function renderVotingStatusComponent({
 
 export function renderTopicPanelComponent({
   room,
+  isMaster,
   t,
   escapeHtml
 }) {
@@ -253,22 +254,32 @@ export function renderTopicPanelComponent({
         }
       </div>
 
-      <div class="topic-form">
-        <input
-          id="topicInput"
-          type="text"
-          maxlength="80"
-          placeholder="${t("topicPlaceholder")}"
-          value="${escapeHtml(topic)}"
-        />
+      ${
+        isMaster
+          ? `
+            <div class="topic-form">
+              <input
+                id="topicInput"
+                type="text"
+                maxlength="80"
+                placeholder="${t("topicPlaceholder")}"
+                value="${escapeHtml(topic)}"
+              />
 
-        <button
-          id="updateTopicButton"
-          type="button"
-        >
-          ${t("update")}
-        </button>
-      </div>
+              <button
+                id="updateTopicButton"
+                type="button"
+              >
+                ${t("update")}
+              </button>
+            </div>
+          `
+          : `
+            <p class="topic-readonly-note">
+              ${t("topicOnlyMasterCanUpdate")}
+          </p>
+        `
+      }
     </section>
   `;
 }

@@ -141,6 +141,10 @@ export const translations = {
     aiEstimateAnalyzedCount: "İncelenen iş",
     aiEstimateSimilarTopics: "Benzer geçmiş işler",
     aiRecommendedBadge: "✨ AI Önerisi",
+    inviteModeEyebrow: "Davet Linki",
+    inviteModeTitle: "Bu odaya davet edildin",
+    inviteModeDescription: "Odaya katılmak için sadece adını girmen yeterli.",
+    topicOnlyMasterCanUpdate: "Tahmin başlığını yalnızca Yönetici güncelleyebilir.",
   },
 
   en: {
@@ -282,6 +286,10 @@ export const translations = {
     aiEstimateAnalyzedCount: "Analyzed items",
     aiEstimateSimilarTopics: "Similar historical topics",
     aiRecommendedBadge: "✨ AI Pick",
+    inviteModeEyebrow: "Invite Link",
+    inviteModeTitle: "You were invited to this room",
+    inviteModeDescription: "Enter your name to join this room.",
+    topicOnlyMasterCanUpdate: "Only the Admin can update the estimation topic.",
   }
 };
 

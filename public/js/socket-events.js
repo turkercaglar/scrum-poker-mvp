@@ -111,8 +111,15 @@ export function registerSocketEvents({
 
   socket.on("left_room", () => {
     clearActiveRoomSession();
+
     appState.screen = "home";
     appState.room = null;
+    appState.selectedVote = null;
+    appState.inviteRoomCode = "";
+    appState.joinRoomCode = "";
+
+    window.history.replaceState({}, "", window.location.pathname);
+
     render();
   });
 
