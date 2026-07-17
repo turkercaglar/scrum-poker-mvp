@@ -10,12 +10,26 @@ export function renderVoteSummaryComponent({
   }
 
   const summary = room.voteSummary;
+  const aiCard = votingCards.includes(aiRecommendedCard)
+    ? aiRecommendedCard
+    : "";
+
+  const summaryWithAiVote = {
+    ...summary
+  };
+
+if (aiCard) {
+  summaryWithAiVote[aiCard] = (summaryWithAiVote[aiCard] || 0) + 1;
+}
 
   const maxVoteCount = Math.max(
-    ...votingCards.map((card) => summary[card] || 0)
+    ...votingCards.map((card) => summaryWithAiVote[card] || 0)
   );
 
-  const totalCount = room.voteProgress?.totalCount || 0;
+  const totalCount = votingCards.reduce(
+    (sum, card) => sum + (summaryWithAiVote[card] || 0),
+    0
+  );
 
   return `
     <div class="vote-summary">
@@ -25,7 +39,7 @@ export function renderVoteSummaryComponent({
 
       <div class="vote-summary-list">
         ${votingCards.map((card) => {
-          const count = summary[card] || 0;
+          const count = summaryWithAiVote[card] || 0;
 
           const percentage =
             totalCount > 0
@@ -33,7 +47,7 @@ export function renderVoteSummaryComponent({
               : 0;
 
           const isLeading = count > 0 && count === maxVoteCount;
-          const isAiRecommendedCard = aiRecommendedCard === card;
+          const isAiRecommendedCard = aiCard === card;
 
           return `
             <div class="vote-summary-row ${isLeading ? "is-leading" : ""} ${
@@ -405,7 +419,6 @@ export function renderRoomHeaderComponent({
 
   return `
     <div class="room-dashboard-header">
-      <span class="eyebrow">${t("sessionBoard")}</span>
       <h1>${t("appTitle")}</h1>
       <p>${roleLabel}</p>
     </div>

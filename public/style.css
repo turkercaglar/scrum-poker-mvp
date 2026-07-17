@@ -4365,3 +4365,822 @@ html[data-theme="dark"] .topic-readonly-note {
   background: rgba(15, 23, 42, 0.56);
   border-color: rgba(148, 163, 184, 0.18);
 }
+
+/* =========================
+   Final - Responsive Layout
+========================= */
+
+@media (max-width: 1024px) {
+  .page-shell {
+    width: min(100% - 32px, 980px);
+  }
+
+  .room-dashboard {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .room-side {
+    width: 100%;
+  }
+
+  .room-dashboard-header {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 10px;
+  }
+
+  .room-dashboard-header h1 {
+    font-size: clamp(42px, 8vw, 72px);
+  }
+
+  .room-dashboard-header p {
+    justify-self: center;
+  }
+}
+
+@media (max-width: 768px) {
+  body {
+    overflow-x: hidden;
+  }
+
+  .page-shell {
+    width: min(100% - 24px, 720px);
+    padding: 20px 0 36px;
+  }
+
+  .top-bar {
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .top-actions {
+    gap: 8px;
+  }
+
+  .theme-toggle,
+  .language-button {
+    min-height: 40px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  .hero-layout,
+  .home-layout,
+  .home-shell {
+    grid-template-columns: 1fr !important;
+    gap: 28px;
+  }
+
+  .hero-copy,
+  .home-hero {
+    text-align: center;
+  }
+
+  .hero-copy h1,
+  .home-hero h1,
+  .room-dashboard-header h1 {
+    font-size: clamp(44px, 14vw, 64px);
+    line-height: 0.95;
+  }
+
+  .hero-copy p,
+  .home-hero p {
+    font-size: 16px;
+  }
+
+  .feature-pills {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .home-card,
+  .room-board,
+  .room-panel,
+  .side-panel {
+    border-radius: 22px;
+  }
+
+  .home-card {
+    padding: 24px;
+  }
+
+  .home-card-section {
+    gap: 16px;
+  }
+
+  .form-group input,
+  .topic-form input,
+  .invite-link-input {
+    min-height: 48px;
+    font-size: 15px;
+  }
+
+  .primary-action,
+  .secondary-action,
+  .join-button,
+  .leave-button,
+  .topic-form button,
+  .copy-invite-button {
+    min-height: 48px;
+    width: 100%;
+  }
+
+  .topic-form {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .vote-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .vote-card {
+    min-height: 150px;
+    padding: 14px;
+  }
+
+  .card-center {
+    font-size: 30px;
+  }
+
+  .card-corner {
+    font-size: 13px;
+  }
+
+  .room-layout,
+  .room-dashboard {
+    grid-template-columns: 1fr !important;
+    gap: 22px;
+  }
+
+  .room-main,
+  .room-side {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .room-overview-panel,
+  .team-panel {
+    width: 100%;
+  }
+
+  .participant-card {
+    align-items: flex-start;
+  }
+
+  .vote-summary-row {
+    grid-template-columns: auto 1fr auto;
+    gap: 10px;
+  }
+
+  .ai-vote-badge {
+    grid-column: 1 / -1;
+    justify-self: flex-start;
+    margin-left: 0;
+  }
+
+  .ai-estimate-header {
+    align-items: flex-start;
+  }
+
+  .ai-estimate-card {
+    min-width: 52px;
+    min-height: 40px;
+    font-size: 20px;
+  }
+
+  .invite-mode-notice {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .invite-room-code {
+    width: 100%;
+    text-align: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-shell {
+    width: min(100% - 18px, 440px);
+    padding-top: 16px;
+  }
+
+  .brand-mark strong {
+    font-size: 14px;
+  }
+
+  .top-bar {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .top-actions {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero-copy h1,
+  .home-hero h1,
+  .room-dashboard-header h1 {
+    font-size: clamp(38px, 15vw, 52px);
+  }
+
+  .eyebrow {
+    font-size: 12px;
+  }
+
+  .home-card,
+  .room-board,
+  .room-panel,
+  .side-panel {
+    padding: 18px;
+    border-radius: 20px;
+  }
+
+  .room-dashboard {
+    padding: 16px;
+  }
+
+  .panel-heading h3,
+  .home-card-heading h2,
+  .room-overview-toggle strong {
+    font-size: 20px;
+  }
+
+  .topic-display {
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .vote-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .vote-card {
+    min-height: 132px;
+    border-radius: 18px;
+  }
+
+  .card-center {
+    font-size: 26px;
+  }
+
+  .card-center-wrap {
+    width: 62px;
+    height: 78px;
+  }
+
+  .card-subtitle {
+    font-size: 9px;
+  }
+
+  .vote-summary-row {
+    grid-template-columns: 44px 1fr 32px;
+    padding: 10px;
+  }
+
+  .vote-summary-label,
+  .vote-summary-count {
+    font-size: 13px;
+  }
+
+  .ai-estimate-panel {
+    padding: 16px;
+    border-radius: 18px;
+  }
+
+  .ai-estimate-header {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .ai-estimate-header h3 {
+    font-size: 18px;
+  }
+
+  .ai-estimate-meta {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .invite-link-row {
+    grid-template-columns: 1fr;
+  }
+
+  .copy-invite-button {
+    width: 100%;
+  }
+
+  .participant-card {
+    padding: 12px;
+    border-radius: 16px;
+  }
+
+  .participant-avatar {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* =========================
+   Final - Mobile Polish Fixes
+========================= */
+
+@media (max-width: 768px) {
+  .room-dashboard-header {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 8px;
+    margin-top: 18px;
+    margin-bottom: 22px;
+  }
+
+  .room-dashboard-header h1 {
+    max-width: 320px;
+    font-size: clamp(46px, 13vw, 58px);
+    line-height: 0.95;
+    text-align: center;
+  }
+
+  .room-dashboard-header p {
+    margin: 0;
+    justify-self: unset;
+    align-self: center;
+    color: var(--text-muted);
+    font-size: 15px;
+    font-weight: 850;
+  }
+
+  .room-dashboard {
+    padding: 18px;
+    border-radius: 24px;
+  }
+
+  .room-main {
+    display: grid;
+    gap: 18px;
+  }
+
+  .room-panel {
+    padding: 18px;
+  }
+
+  .topic-display {
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+  }
+
+  .vote-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: center;
+    gap: 14px;
+  }
+
+  .vote-card {
+    width: 100%;
+    max-width: 130px;
+    min-height: 150px;
+  }
+
+  .room-side {
+    display: grid;
+    gap: 18px;
+  }
+
+  .team-panel {
+    padding: 18px;
+  }
+
+  .participant-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .participant-meta {
+    min-width: 0;
+  }
+
+  .participant-name-row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .leave-button {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-shell {
+    width: min(100% - 18px, 430px);
+  }
+
+  .brand-mark {
+    justify-content: center;
+  }
+
+  .top-bar {
+    gap: 12px;
+  }
+
+  .room-dashboard-header h1 {
+    max-width: 280px;
+    font-size: clamp(42px, 14vw, 52px);
+  }
+
+  .home-hero h1,
+  .hero-copy h1 {
+    font-size: clamp(42px, 14vw, 54px);
+    line-height: 0.95;
+  }
+
+  .home-card {
+    padding: 22px;
+  }
+
+  .room-dashboard {
+    padding: 14px;
+    border-radius: 22px;
+  }
+
+  .room-panel,
+  .side-panel,
+  .team-panel {
+    padding: 16px;
+    border-radius: 20px;
+  }
+
+  .panel-heading h3,
+  .home-card-heading h2 {
+    font-size: 20px;
+  }
+
+  .topic-form {
+    grid-template-columns: 1fr;
+  }
+
+  .topic-form button {
+    width: 100%;
+  }
+
+  .vote-grid {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .vote-card {
+    max-width: 118px;
+    min-height: 138px;
+    padding: 12px;
+  }
+
+  .card-center-wrap {
+    width: 58px;
+    height: 72px;
+  }
+
+  .card-center {
+    font-size: 25px;
+  }
+
+  .card-corner {
+    font-size: 12px;
+  }
+
+  .vote-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .vote-actions button {
+    width: 100%;
+  }
+
+  .selected-vote-message {
+    text-align: center;
+  }
+
+  .room-overview-toggle {
+    min-height: 46px;
+  }
+
+  .participant-card {
+    grid-template-columns: auto 1fr;
+  }
+
+  .participant-avatar {
+    width: 42px;
+    height: 42px;
+  }
+
+  .participant-name-row strong {
+    font-size: 15px;
+  }
+
+  .participant-card small,
+  .participant-vote-status {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 380px) {
+  .vote-card {
+    max-width: 108px;
+    min-height: 128px;
+  }
+
+  .card-center-wrap {
+    width: 54px;
+    height: 68px;
+  }
+
+  .card-center {
+    font-size: 23px;
+  }
+
+  .room-dashboard-header h1 {
+    font-size: 40px;
+  }
+}
+
+/* =========================
+   Final - Mobile Compact Polish
+========================= */
+
+@media (max-width: 480px) {
+  .room-dashboard-header {
+    margin-top: 10px;
+    margin-bottom: 18px;
+  }
+
+  .room-dashboard-header h1 {
+    max-width: 240px;
+    font-size: 44px;
+    line-height: 0.95;
+  }
+
+  .room-dashboard-header p {
+    font-size: 14px;
+  }
+
+  .room-panel {
+    padding: 16px;
+  }
+
+  .vote-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .vote-card {
+    max-width: 104px;
+    min-height: 122px;
+    padding: 10px;
+    border-radius: 18px;
+  }
+
+  .card-center-wrap {
+    width: 50px;
+    height: 62px;
+    border-radius: 14px;
+  }
+
+  .card-center {
+    font-size: 22px;
+  }
+
+  .card-corner {
+    font-size: 11px;
+  }
+
+  .card-subtitle {
+    font-size: 8px;
+    letter-spacing: 0.12em;
+  }
+
+  .selected-vote-message {
+    padding: 12px 14px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .vote-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .vote-summary {
+    padding: 16px;
+    border-radius: 20px;
+  }
+
+  .vote-summary-list {
+    gap: 9px;
+  }
+
+  .vote-summary-row {
+    grid-template-columns: 48px 1fr 34px;
+    gap: 8px;
+    padding: 9px;
+  }
+
+  .vote-summary-label {
+    width: 40px;
+    height: 34px;
+    font-size: 13px;
+  }
+
+  .vote-summary-count {
+    width: 34px;
+    height: 34px;
+    font-size: 13px;
+  }
+
+  .ai-vote-badge {
+    max-width: 100%;
+    font-size: 11px;
+    padding: 5px 8px;
+  }
+
+  .ai-estimate-panel {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .ai-estimate-header {
+    grid-template-columns: 38px 1fr auto;
+    gap: 10px;
+  }
+
+  .ai-estimate-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .ai-estimate-header h3 {
+    font-size: 18px;
+    line-height: 1.15;
+  }
+
+  .ai-estimate-card {
+    min-width: 48px;
+    min-height: 38px;
+    font-size: 18px;
+    border-radius: 14px;
+  }
+
+  .ai-estimate-reason {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .ai-estimate-meta span {
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 12px;
+  }
+
+  .ai-similar-topics ul {
+    padding-left: 16px;
+  }
+
+  .ai-similar-topics li {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    line-height: 1.35;
+  }
+
+  .team-panel {
+    padding: 16px;
+  }
+
+  .participant-card {
+    min-height: auto;
+    padding: 14px;
+  }
+
+  .participant-name-row {
+    align-items: center;
+  }
+
+  .leave-button {
+    min-height: 46px;
+  }
+
+  .connection-card {
+    padding: 18px;
+    border-radius: 20px;
+  }
+}
+
+@media (max-width: 380px) {
+  .room-dashboard-header h1 {
+    font-size: 40px;
+  }
+
+  .vote-card {
+    max-width: 96px;
+    min-height: 116px;
+  }
+
+  .card-center-wrap {
+    width: 46px;
+    height: 58px;
+  }
+
+  .card-center {
+    font-size: 20px;
+  }
+}
+
+/* =========================
+   Final - Mobile Width & Spacing Refinement
+========================= */
+
+@media (max-width: 480px) {
+  .page-shell {
+    width: min(100% - 8px, 430px);
+  }
+
+  .room-dashboard {
+    width: 100%;
+    padding: 12px;
+  }
+
+  .room-main,
+  .room-side {
+    width: 100%;
+  }
+
+  .room-panel,
+  .side-panel,
+  .team-panel {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .vote-grid {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .vote-card {
+    max-width: 100px;
+    min-height: 118px;
+  }
+
+  .selected-vote-message {
+    max-width: 100%;
+  }
+
+  .ai-estimate-panel {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .ai-estimate-reason {
+    overflow-wrap: anywhere;
+  }
+
+  .ai-similar-topics {
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .ai-similar-topics li {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .room-overview-content,
+  .invite-box,
+  .invite-link-row,
+  .invite-link-input {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .participant-card {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .connection-card {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}

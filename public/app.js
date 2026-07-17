@@ -531,10 +531,7 @@ function renderAiEstimatePanel() {
     `;
   }
 
-  if (
-    appState.aiEstimate.status !== "success" ||
-    !appState.aiEstimate.result
-  ) {
+  if (!hasCurrentAiEstimate()) {
     return "";
   }
 
@@ -592,6 +589,16 @@ function renderAiEstimatePanel() {
       }
     </section>
   `;
+}
+
+function hasCurrentAiEstimate() {
+  const topic = getRoomTopic();
+
+  return (
+    appState.aiEstimate.status === "success" &&
+    appState.aiEstimate.requestedTopic === topic &&
+    appState.aiEstimate.result
+  );
 }
 
 function isInviteMode() {
@@ -777,10 +784,9 @@ function renderVoteSummary() {
   return renderVoteSummaryComponent({
     room: appState.room,
     votingCards: VOTING_CARDS,
-    aiRecommendedCard:
-      appState.aiEstimate.status === "success"
-        ? appState.aiEstimate.result?.recommendedCard
-        : "",
+    aiRecommendedCard: hasCurrentAiEstimate()
+      ? appState.aiEstimate.result?.recommendedCard
+      : "",
     t,
     escapeHtml
   });
@@ -1072,6 +1078,8 @@ function handleUpdateTopic() {
     render();
     return;
   }
+
+  resetAiEstimateState();
 
   socket.emit("update_topic", {
     roomCode: appState.room.code,
