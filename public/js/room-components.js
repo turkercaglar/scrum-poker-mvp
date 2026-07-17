@@ -260,17 +260,28 @@ export function renderTopicPanelComponent({
         <h3>${t("estimatedWork")}</h3>
       </div>
 
-      <div class="topic-display">
-        ${
-          topic
-            ? escapeHtml(topic)
-            : `<span class="muted">${t("noTopicYet")}</span>`
-        }
+      <div class="current-topic-card">
+        <span class="topic-section-label">
+          ${t("currentTopicLabel")}
+        </span>
+
+        <div class="topic-display is-readonly">
+          ${
+            topic
+              ? escapeHtml(topic)
+              : `<span class="muted">${t("noTopicYet")}</span>`
+          }
+        </div>
       </div>
 
       ${
         isMaster
           ? `
+           <div class="topic-edit-area">
+            <label class="topic-section-label" for="topicInput">
+              ${t("editTopicLabel")}
+            </label>
+
             <div class="topic-form">
               <input
                 id="topicInput"
@@ -287,6 +298,7 @@ export function renderTopicPanelComponent({
                 ${t("update")}
               </button>
             </div>
+          </div>
           `
           : `
             <p class="topic-readonly-note">

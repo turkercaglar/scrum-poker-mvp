@@ -145,6 +145,8 @@ export const translations = {
     inviteModeTitle: "Bu odaya davet edildin",
     inviteModeDescription: "Odaya katılmak için sadece adını girmen yeterli.",
     topicOnlyMasterCanUpdate: "Tahmin başlığını yalnızca Yönetici güncelleyebilir.",
+    currentTopicLabel: "Mevcut başlık",
+    editTopicLabel: "Başlığı düzenle",
   },
 
   en: {
@@ -290,6 +292,8 @@ export const translations = {
     inviteModeTitle: "You were invited to this room",
     inviteModeDescription: "Enter your name to join this room.",
     topicOnlyMasterCanUpdate: "Only the Admin can update the estimation topic.",
+    currentTopicLabel: "Current topic",
+    editTopicLabel: "Edit topic",
   }
 };
 
