@@ -1293,6 +1293,8 @@ async function getAiEstimateForTopic({ env, topic, similarItems }) {
     body: JSON.stringify({
       model: env.AI_MODEL.trim(),
       store: false,
+      temperature: 0,
+      top_p: 1,
       max_output_tokens: 700,
       input: [
         {

@@ -409,6 +409,47 @@ function resetAiEstimateState() {
   };
 }
 
+const AI_ESTIMATE_CACHE_PREFIX = "scrumScopeAiEstimate";
+
+function getAiEstimateCacheKey(topic) {
+  const roomCode = appState.room?.code || "unknown-room";
+
+  return `${AI_ESTIMATE_CACHE_PREFIX}:${roomCode}:${topic
+    .trim()
+    .toLocaleLowerCase("tr-TR")}`;
+}
+
+function getCachedAiEstimate(topic) {
+  try {
+    const cacheKey = getAiEstimateCacheKey(topic);
+    const cachedValue = sessionStorage.getItem(cacheKey);
+
+    if (!cachedValue) {
+      return null;
+    }
+
+    const parsedValue = JSON.parse(cachedValue);
+
+    if (!parsedValue || !parsedValue.recommendedCard) {
+      return null;
+    }
+
+    return parsedValue;
+  } catch {
+    return null;
+  }
+}
+
+function saveCachedAiEstimate(topic, result) {
+  try {
+    const cacheKey = getAiEstimateCacheKey(topic);
+
+    sessionStorage.setItem(cacheKey, JSON.stringify(result));
+  } catch {
+    // Cache yazılamazsa uygulama çalışmaya devam eder.
+  }
+}
+
 async function requestAiEstimateIfNeeded() {
   const topic = getRoomTopic();
 
@@ -431,10 +472,7 @@ async function requestAiEstimateIfNeeded() {
     return;
   }
 
-  if (
-    appState.aiEstimate.status === "success" &&
-    appState.aiEstimate.requestedTopic === topic
-  ) {
+  if (hasCurrentAiEstimate()) {
     return;
   }
 
@@ -561,12 +599,12 @@ function renderAiEstimatePanel() {
 
       <div class="ai-estimate-meta">
         <span>
-          ${t("aiEstimateConfidence")}: 
+          ${t("aiEstimateConfidence")}:
           <strong>${escapeHtml(result.confidence || "medium")}</strong>
         </span>
 
         <span>
-          ${t("aiEstimateAnalyzedCount")}: 
+          ${t("aiEstimateAnalyzedCount")}:
           <strong>${result.analyzedItemCount || 0}</strong>
         </span>
       </div>

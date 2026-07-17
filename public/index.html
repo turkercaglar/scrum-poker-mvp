@@ -8,6 +8,29 @@
 
   <title>Scrum Poker</title>
 
+  <script>
+    (function () {
+      const savedTheme =
+        localStorage.getItem("scrumPokerTheme") ||
+        localStorage.getItem("theme") ||
+        localStorage.getItem("appTheme");
+
+      const prefersDark =
+        window.matchMedia &&
+        window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+      const resolvedTheme =
+        savedTheme === "light" || savedTheme === "dark"
+          ? savedTheme
+          : prefersDark
+            ? "dark"
+            : "light";
+
+      document.documentElement.setAttribute("data-theme", resolvedTheme);
+      document.documentElement.style.colorScheme = resolvedTheme;
+    })();
+  </script>
+
   <!-- Uygulamanın stil dosyası -->
   <link rel="stylesheet" href="./style.css" />
 </head>

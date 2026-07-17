@@ -19,7 +19,14 @@ export function getInitialTheme() {
 }
 
 export function applyTheme(theme) {
-  document.documentElement.dataset.theme = theme;
+  const resolvedTheme = theme === "light" ? "light" : "dark";
+
+  document.documentElement.setAttribute("data-theme", resolvedTheme);
+  document.documentElement.style.colorScheme = resolvedTheme;
+
+  if (document.body) {
+    document.body.setAttribute("data-theme", resolvedTheme);
+  }
 }
 
 export function getNextTheme(currentTheme) {
